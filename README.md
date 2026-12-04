@@ -42,7 +42,7 @@ npm start
 
 访问 <http://127.0.0.1:5000>。端口可用 `PORT=5001 npm start` 修改；Windows 也可运行 `scripts/start.bat`。
 
-默认管理员：`admin` / `123456kl;'`。**启动后请立即修改密码**。
+默认管理员：`admin` / `admin`。**启动后请立即修改密码**。
 
 ## 主题系统
 

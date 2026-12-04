@@ -73,8 +73,8 @@ function seedUsers() {
   const admin = db.prepare("SELECT id FROM users WHERE username = 'admin'").get();
   if (!admin) {
     db.prepare('INSERT INTO users (username, password_hash, role, created_at) VALUES (?, ?, ?, ?)')
-      .run('admin', hashPassword("123456kl;'"), 'admin', nowString());
-    console.log('✅ 默认管理员账号已创建: admin / 123456kl;\'');
+      .run('admin', hashPassword('admin'), 'admin', nowString());
+    console.log('✅ 默认管理员账号已创建: admin / admin');
   }
 }
 

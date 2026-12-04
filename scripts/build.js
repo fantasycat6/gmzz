@@ -42,7 +42,7 @@ write('public/download/md.html', read('templates/download.html'));
 
 // 4. D1 种子数据：默认管理员 + 全部途径/序列
 const q = v => `'${String(v ?? '').replace(/'/g, "''")}'`;
-const DEFAULT_ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "123456kl;'";
+const DEFAULT_ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'admin';
 const salt = crypto.randomBytes(12).toString('base64url').slice(0, 16);
 const hash = `pbkdf2:sha256:600000$${salt}$${crypto.pbkdf2Sync(DEFAULT_ADMIN_PASSWORD, salt, 600000, 32, 'sha256').toString('hex')}`;
 const data = JSON.parse(read('data/sequences.json'));
