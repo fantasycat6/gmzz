@@ -22,7 +22,7 @@
 
 - `node/server.js`：注册全部页面与 `/api/*` 路由。
 - `node/db.js`：使用 Node 22 内置 `node:sqlite` 访问本地 `data/gmzz.db`；首次启动自动从 `data/sequences.json` 导入。
-- `node/auth.js`：签名 Cookie 会话；密码哈希兼容 Werkzeug 的 `pbkdf2:sha256:600000$salt$hex`，因此旧账号可直接登录。
+- `node/auth.js`：签名 Cookie 会话；Node 端密码哈希兼容 Werkzeug 的 `pbkdf2:sha256:600000$salt$hex`，因此旧账号可直接登录。`pages-shared/auth.mjs` 用于 Pages/D1 端，受 Workers 限制使用 100000 次迭代。
 - `node/data.js`：Markdown、打印页与简洁打印版 HTML 生成；PDF 导出复用美化打印版（`renderPrintPage`）以保证与 `/print` 样式一致。
 - `scripts/start.bat`、`scripts/start.sh`：便捷启动脚本（切回仓库根目录后执行 `npm start`）。
 

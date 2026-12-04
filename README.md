@@ -2,6 +2,8 @@
 
 基于《诡秘之主》设定整理的 22 条途径 / 220 个序列资料站。本仓库以 **Node.js 为主版本**，提供 **Cloudflare Pages + D1** 无服务器部署方案；原 Python（Flask）实现保留在 `gmzz-python` 分支。
 
+**线上地址**：https://gmzz-8vp.pages.dev （默认管理员 `admin / admin`，部署后请及时改密）
+
 ## 功能
 
 - 途径与序列浏览、序列详情展开、世界背景展示（卡片网格 + 按需展开 + 搜索）

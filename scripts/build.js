@@ -44,7 +44,8 @@ write('public/download/md.html', read('templates/download.html'));
 const q = v => `'${String(v ?? '').replace(/'/g, "''")}'`;
 const DEFAULT_ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'admin';
 const salt = crypto.randomBytes(12).toString('base64url').slice(0, 16);
-const hash = `pbkdf2:sha256:600000$${salt}$${crypto.pbkdf2Sync(DEFAULT_ADMIN_PASSWORD, salt, 600000, 32, 'sha256').toString('hex')}`;
+// Cloudflare Workers 的 PBKDF2 上限为 100000 次迭代
+const hash = `pbkdf2:sha256:100000$${salt}$${crypto.pbkdf2Sync(DEFAULT_ADMIN_PASSWORD, salt, 100000, 32, 'sha256').toString('hex')}`;
 const data = JSON.parse(read('data/sequences.json'));
 const bg = data['背景设定'] || {};
 const backgroundValues = [q(bg['世界观']), q(bg['历史背景']), q(bg['魔药体系']), q(bg['重要组织'])].join(', ');

@@ -16,17 +16,22 @@ name = "gmzz"
 pages_build_output_dir = "public"
 compatibility_date = "2026-12-04"
 
-[vars]
-SESSION_SECRET = "CHANGE_ME_BEFORE_DEPLOY"
-
 [[d1_databases]]
 binding = "DB"
 database_name = "gmzz"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 ```
 
-- 将 `SESSION_SECRET` 改为随机字符串；生产环境建议在 Pages 项目设置中配置为环境变量。
+- `SESSION_SECRET` 不要写在 `wrangler.toml` 中，使用 Pages Secret 配置（见第 3 步）。
 - 将 `database_id` 换成第 2 步创建数据库时返回的值。
+
+### 设置会话密钥
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))" | npx wrangler pages secret put SESSION_SECRET --project-name gmzz
+```
+
+Cloudflare Workers 的 PBKDF2 最多支持 100000 次迭代，因此 Pages/D1 端密码哈希统一使用 100000 次；Node 本地版仍兼容 600000 次的 Werkzeug 哈希。
 
 ## 2. 创建 D1
 

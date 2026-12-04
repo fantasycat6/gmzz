@@ -38,11 +38,11 @@ npm run build
 
 ## 密码兼容性
 
-密码格式为 `pbkdf2:sha256:600000$<salt>$<hex>`，与 Werkzeug 2.3 的默认实现一致：
+密码格式为 `pbkdf2:sha256:<iterations>$<salt>$<hex>`：
 
-- Node 版用 `crypto.pbkdf2Sync` 校验（同步）。
-- Pages 版用 Web Crypto `crypto.subtle.deriveBits` 校验（异步）。
-- 旧 Python 版数据库中的账号无需修改密码即可迁移。
+- Node 版用 `crypto.pbkdf2Sync` 校验（同步），兼容 Werkzeug 2.3 默认的 `600000` 次迭代，旧 Python 账号无需改密码即可迁移。
+- Pages 版用 Web Crypto `crypto.subtle.deriveBits` 校验（异步）；Workers 最多支持 `100000` 次迭代，因此 Pages/D1 端新建账号与种子哈希统一使用 `100000` 次。
+- 从 Python/Node 库直接导入 `600000` 次哈希到 D1 时，该账号需要在 Pages 端重置密码后才能登录。
 
 ⚠️ 种子里的默认管理员密码仅供本地开发。部署后请立即通过后台“修改密码”更新。
 

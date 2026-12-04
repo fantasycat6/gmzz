@@ -22,11 +22,14 @@ export function serializeCookie(name, value, maxAge = 7 * 24 * 3600) {
 
 export const clearCookie = name => `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
 
+// Cloudflare Workers 的 PBKDF2 最多支持 100000 次迭代，本地 Node 可兼容更高次数
+const MAX_PBKDF2_ITERATIONS = 100000;
+
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(12))
     .reduce((s, b) => s + 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[b % 62], '');
-  const bits = await deriveBits(String(password), salt, 600000);
-  return `pbkdf2:sha256:600000$${salt}$${toHex(bits)}`;
+  const bits = await deriveBits(String(password), salt, MAX_PBKDF2_ITERATIONS);
+  return `pbkdf2:sha256:${MAX_PBKDF2_ITERATIONS}$${salt}$${toHex(bits)}`;
 }
 
 export async function checkPassword(stored, password) {
@@ -34,6 +37,7 @@ export async function checkPassword(stored, password) {
     const [prefix, salt, hex] = String(stored).split('$');
     const [method, alg, iterations] = String(prefix).split(':');
     if (method !== 'pbkdf2' || alg !== 'sha256') return false;
+    if (Number(iterations) > MAX_PBKDF2_ITERATIONS) return false;
     const expected = fromHex(hex);
     const actual = new Uint8Array(await deriveBits(String(password), salt, Number(iterations), expected.length * 8));
     if (actual.length !== expected.length) return false;
