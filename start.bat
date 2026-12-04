@@ -1,6 +1,5 @@
 @echo off
 chcp 65001 >nul
-cd /d "%~dp0"
-echo Starting GMZZ Node server...
-npm start
+title 诡秘之主 - 启动管理
+python "%~dp0start.py"
 pause

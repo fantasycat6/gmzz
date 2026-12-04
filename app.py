@@ -22,8 +22,8 @@ import datetime
 
 app = Flask(__name__)
 
-# 密钥配置
-app.config['SECRET_KEY'] = 'gmzz_secret_key_2024'
+# 密钥配置：优先读取环境变量，避免把生产密钥写进代码
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or 'gmzz_dev_secret_key_change_me'
 
 # 数据库配置
 DB_PATH = os.path.join(os.path.dirname(__file__), 'data', 'gmzz.db')

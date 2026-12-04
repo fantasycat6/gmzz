@@ -1,81 +1,46 @@
-# 🔮 诡秘之主 - 序列途径大全
+# gmzz-python
 
-基于《诡秘之主》设定整理的 22 条途径 / 220 个序列资料站。仓库以 **Node.js 版本为主**，保留 **Python（Flask）版本为副**，并提供 **Cloudflare Pages + D1** 的无服务器部署方案。
+《诡秘之主》序列途径资料站的 **Python（Flask）版本**，现作为历史实现保留在 `fantasycat6/gmzz` 仓库的 `gmzz-python` 分支。
 
-## 功能
+主版本已迁移到 Node.js + Cloudflare Pages/D1，仓库地址：<https://github.com/fantasycat6/gmzz>
 
-- 途径与序列浏览、序列详情展开、世界背景展示
-- 注册 / 登录 / 用户中心改密
-- Markdown 下载与服务端导出
-- 打印页与 PDF 导出
-- 管理员后台：数据概览、途径与序列 CRUD、备份创建 / 列表 / 下载 / 恢复 / 上传、管理员改密
-- 本地 SQLite（Node）与 Cloudflare D1（Pages）共用同一套前端与业务逻辑
+## 运行
 
-## 仓库结构
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python start.py
+```
+
+也可以直接执行 `start.bat`（Windows）或 `start.sh`（macOS / Linux）。默认端口 `5000`，首次启动会自动从 `data/sequences.json` 初始化 `data/gmzz.db`。
+
+## 配置
+
+- `SECRET_KEY`：Flask 会话签名密钥。生产环境请通过环境变量设置，不要使用代码中的开发默认值：
+
+  ```bash
+  # macOS / Linux
+  export SECRET_KEY='你的随机密钥'
+
+  # Windows PowerShell
+  $env:SECRET_KEY='你的随机密钥'
+  ```
+
+- 默认管理员账号由 `app.py` 首次启动时创建，请登录后立即修改密码。
+- `data/gmzz.db`、`data/backups/`、`exports/` 包含用户与运行数据，已被 `.gitignore` 排除，请勿提交。
+
+## 目录说明
 
 | 路径 | 说明 |
 | --- | --- |
-| `server.js` | Node 主服务入口（Express） |
-| `lib/` | Node 版数据库、认证、导出逻辑 |
-| `templates/` | 页面模板（Node 版由 EJS 渲染） |
-| `functions/` | Cloudflare Pages Functions：API 与动态页面 |
-| `shared/` | Node / Pages 共用的 ESM 模块（含预编译首页模板） |
-| `public/` | Pages 静态页面（`npm run build` 生成） |
-| `d1/` | D1 建表脚本与种子数据 |
-| `python/` | Python（Flask）副版本，保留原始实现 |
-| `docs/` | 架构、数据库、API、Cloudflare 部署文档 |
-| `data/sequences.json` | 站点数据源 |
+| `app.py` | Flask 主入口与页面路由 |
+| `database.py` | SQLAlchemy 数据模型 |
+| `auth.py` | 登录、注册、改密页面与接口 |
+| `config.py` | 端口与路径配置 |
+| `generate_data.py` / `add_pathways.py` | 内容数据生成与补充脚本 |
+| `data/sequences.json` | 唯一内容源：背景、22 条途径 / 220 个序列 |
+| `诡秘之主途径.md`、`途径详情.md` | Markdown 资料 |
+| `诡秘之主：全途径一览.jpeg` | 途径一览图 |
 
-## 快速开始（Node 主版本）
-
-需要 Node.js **22.5+**（使用内置 `node:sqlite`，无需编译原生模块）。
-
-```bash
-npm install
-npm start
-```
-
-访问 <http://127.0.0.1:5000>。端口可用 `PORT=5001 npm start` 修改。
-
-默认管理员：`admin` / `123456kl;'`。**部署前请立即修改密码**。
-
-## Cloudflare Pages + D1
-
-```bash
-# 1. 创建 D1 数据库，把返回的 database_id 填入 wrangler.toml
-npx wrangler d1 create gmzz
-
-# 2. 构建静态资源并本地预览 Pages
-npm run build
-npm run cf:dev
-
-# 3. 部署
-npm run cf:deploy
-```
-
-Pages 版会在**首次请求**时自动建表并写入初始数据（`22 途径 / 220 序列`）；已存在的数据库不会被覆盖。若想手动全量重置，仍可执行 `d1/schema.sql` 与 `d1/seed.sql`（注意 `seed.sql` 会清空已有数据）。
-
-完整步骤、环境变量与注意事项见 [`docs/DEPLOY-CLOUDFLARE.md`](docs/DEPLOY-CLOUDFLARE.md)。
-
-## 常用命令
-
-```bash
-npm start          # 启动 Node 版
-npm run dev        # Node 版热重载
-npm run build      # 同步 Pages 静态页 / 共享模块 / D1 种子数据
-npm run cf:dev     # 本地 Pages + D1 预览
-npm run cf:deploy  # 部署到 Cloudflare Pages
-```
-
-修改 `templates/` 或 `data/sequences.json` 后，请先运行 `npm run build` 再部署 Pages 版。
-
-## 文档
-
-- [架构说明](docs/ARCHITECTURE.md)
-- [数据库与数据迁移](docs/DATABASE.md)
-- [API 接口](docs/API.md)
-- [Cloudflare Pages + D1 部署](docs/DEPLOY-CLOUDFLARE.md)
-
-## 说明
-
-站点内容基于爱潜水的乌贼《诡秘之主》的设定整理，仅供个人学习与资料查阅。
+> 本项目内容基于《诡秘之主》设定整理，仅供个人学习与非商业用途。

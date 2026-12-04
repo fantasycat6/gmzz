@@ -1,30 +1,26 @@
-# 依赖与构建产物
-node_modules/
-.wrangler/
-.dev.vars
+# Python 运行时与生成文件
+__pycache__/
+*.py[cod]
 *.log
-.workbuddy/
-
-# 环境变量与本地数据
+.pytest_cache/
+.mypy_cache/
 .env
 .env.*
 !.env.example
+
+# 本地数据库、备份与导出（含敏感用户数据）
 data/gmzz.db
-data/backups/*.json
+data/backups/*
 !data/backups/.gitkeep
-exports/*.md
+exports/*
 !exports/.gitkeep
 
-# Python 副项目的生成文件与无关资料
-**/__pycache__/
-*.py[cod]
-python/file/
-python/data/gmzz.db
-python/data/backups/*
-!python/data/backups/.gitkeep
-python/exports/*
-!python/exports/.gitkeep
-
-# 系统文件
+# 无关资料与编辑器/系统文件
+file/
+.workbuddy/
+.wrangler/
+node_modules/
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db
