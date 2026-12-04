@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
   role TEXT DEFAULT 'user',
-  theme TEXT DEFAULT 'mystic',
+  theme TEXT DEFAULT 'parchment',
   created_at TEXT
 );
 CREATE TABLE IF NOT EXISTS backgrounds (

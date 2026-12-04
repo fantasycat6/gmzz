@@ -90,7 +90,7 @@ export async function currentUser(request, env) {
   if (!payload?.user_id) return null;
   const user = await env.DB.prepare('SELECT id, username, role, theme FROM users WHERE id = ?').bind(payload.user_id).first();
   if (!user || user.role !== payload.role) return null;
-  return { ...user, user_id: user.id, theme: user.theme || 'mystic' };
+  return { ...user, user_id: user.id, theme: user.theme || 'parchment' };
 }
 
 export function htmlEscape(value) {

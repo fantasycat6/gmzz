@@ -15,7 +15,7 @@ export async function ensureInitialized(env) {
   try {
     const cols = (await db.prepare('PRAGMA table_info(users)').all()).results || [];
     if (cols.length && !cols.some(c => c.name === 'theme')) {
-      await db.prepare("ALTER TABLE users ADD COLUMN theme TEXT DEFAULT 'mystic'").run();
+      await db.prepare("ALTER TABLE users ADD COLUMN theme TEXT DEFAULT 'parchment'").run();
     }
   } catch {}
 

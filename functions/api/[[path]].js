@@ -80,7 +80,7 @@ async function route(request, env) {
   const VALID_THEMES = ['mystic', 'parchment', 'abyss', 'crimson', 'aurora'];
   if (pathname === '/api/theme' && method === 'GET') {
     const user = await currentUser(request, env);
-    return json({ theme: user ? user.theme : 'mystic' });
+    return json({ theme: user ? user.theme : 'parchment' });
   }
 
   if (pathname === '/api/theme' && method === 'POST') {

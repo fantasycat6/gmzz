@@ -110,7 +110,7 @@ app.get('/api/user/status', (req, res) => {
 // 主题偏好：登录用户存数据库；游客仅用 Cookie（theme.js 已写入），这里返回默认
 app.get('/api/theme', (req, res) => {
   const session = auth.getSession(req);
-  res.json({ theme: session ? getUserTheme(session.user_id) : 'mystic' });
+  res.json({ theme: session ? getUserTheme(session.user_id) : 'parchment' });
 });
 
 app.post('/api/theme', auth.requireLogin, (req, res) => {

@@ -1,12 +1,11 @@
 /* ============================================================
    诡秘之主 · 序列途径大全 — 共享主题系统
    通过 <html data-theme="..."> 切换配色。所有页面共用本文件。
-   主题：mystic(秘典夜曲/默认) / parchment(羊皮卷) / abyss(深渊墨绿)
+   主题：parchment(羊皮卷/默认) / mystic(秘典夜曲) / abyss(深渊墨绿)
         crimson(绯红之月) / aurora(极光冰川)
    ============================================================ */
 
 /* ---------- 主题变量 ---------- */
-:root,
 [data-theme="mystic"] {
   color-scheme: dark;
   --bg: #080d1a;
@@ -34,6 +33,7 @@
   --radius: 16px;
 }
 
+:root,
 [data-theme="parchment"] {
   color-scheme: light;
   --bg: #f3ecdc;

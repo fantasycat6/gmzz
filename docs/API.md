@@ -10,7 +10,7 @@ Node 版（`node/server.js`）与 Cloudflare Pages 版（`functions/api/[[path]]
 | POST | `/api/register` | 注册用户 | 否 |
 | GET | `/api/logout` | 清除会话并跳转首页 | 否 |
 | GET | `/api/user/status` | 当前登录状态（登录后含 `theme` 字段） | 否 |
-| GET | `/api/theme` | 读取当前主题（游客返回 `mystic`） | 否 |
+| GET | `/api/theme` | 读取当前主题（游客返回 `parchment`） | 否 |
 | POST | `/api/theme` | 保存主题偏好，body `{ "theme": "mystic\|parchment\|abyss\|crimson\|aurora" }` | 用户 |
 | POST | `/api/user/change-password` | 修改当前用户密码 | 用户 |
 | POST | `/api/export-md` | 生成 Markdown 快照 | 否 |

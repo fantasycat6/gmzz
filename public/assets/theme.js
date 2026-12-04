@@ -8,8 +8,8 @@
   'use strict';
 
   var THEMES = [
-    { id: 'mystic',    name: '秘典夜曲', desc: '深蓝紫 · 青金（默认）', swatch: 'sw-mystic' },
-    { id: 'parchment', name: '羊皮卷',   desc: '暖米色 · 古铜金',      swatch: 'sw-parchment' },
+    { id: 'mystic',    name: '秘典夜曲', desc: '深蓝紫 · 青金',        swatch: 'sw-mystic' },
+    { id: 'parchment', name: '羊皮卷',   desc: '暖米色 · 古铜金（默认）', swatch: 'sw-parchment' },
     { id: 'abyss',     name: '深渊墨绿', desc: '墨绿色 · 翡翠',        swatch: 'sw-abyss' },
     { id: 'crimson',   name: '绯红之月', desc: '暗红色 · 玫瑰金',      swatch: 'sw-crimson' },
     { id: 'aurora',    name: '极光冰川', desc: '冷灰白 · 冰蓝',        swatch: 'sw-aurora' }
@@ -31,10 +31,10 @@
   function writeStore(theme) {
     try { localStorage.setItem(STORE, theme); } catch (e) {}
   }
-  function normalize(t) { return VALID.indexOf(t) >= 0 ? t : 'mystic'; }
+  function normalize(t) { return VALID.indexOf(t) >= 0 ? t : 'parchment'; }
 
   // 初始主题：Cookie（服务端渲染已应用）> localStorage > 默认
-  var current = normalize(readCookie() || readStore() || 'mystic');
+  var current = normalize(readCookie() || readStore() || 'parchment');
 
   function apply(theme) {
     current = normalize(theme);

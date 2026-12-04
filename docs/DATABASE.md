@@ -6,7 +6,7 @@ Node 本地 SQLite 与 Cloudflare D1 使用同一套结构，定义见 `d1/schem
 
 | 表 | 说明 |
 | --- | --- |
-| `users` | 用户、密码哈希、角色、创建时间、`theme` 主题偏好（默认 `mystic`） |
+| `users` | 用户、密码哈希、角色、创建时间、`theme` 主题偏好（默认 `parchment`） |
 | `backgrounds` | 世界背景 |
 | `pathways` | 22 条途径 |
 | `sequences` | 220 个序列，外键关联途径 |
@@ -30,7 +30,7 @@ npm run build
 
 ## 主题偏好存储
 
-`users.theme` 保存登录用户选择的主题 ID（`mystic` / `parchment` / `abyss` / `crimson` / `aurora`），默认 `mystic`。`/api/user/status` 与 `/api/theme` 会返回该值，页面加载时由 `theme.js` 自动应用。
+`users.theme` 保存登录用户选择的主题 ID（`mystic` / `parchment` / `abyss` / `crimson` / `aurora`），默认 `parchment`。`/api/user/status` 与 `/api/theme` 会返回该值，页面加载时由 `theme.js` 自动应用。
 
 - 旧库迁移：Node 版启动时检测 `users` 表是否缺少 `theme` 列，缺少则 `ALTER TABLE` 补上；Pages 版在 `functions/lib/init.mjs` 首次初始化时用 `PRAGMA table_info` 检测并补列。
 - 游客未登录时无法写库，主题选择存于 Cookie `gmzz_theme` + localStorage，服务端渲染首页可读取 Cookie 以避免主题闪烁。

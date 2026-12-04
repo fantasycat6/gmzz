@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
   username VARCHAR(50) UNIQUE NOT NULL,
   password_hash VARCHAR(200) NOT NULL,
   role VARCHAR(20) DEFAULT 'user',
-  theme VARCHAR(30) DEFAULT 'mystic',
+  theme VARCHAR(30) DEFAULT 'parchment',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS backgrounds (
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS sequences (
 
 // 旧库迁移：为已有 users 表补充 theme 列
 try { db.prepare('SELECT theme FROM users LIMIT 1').get(); }
-catch { db.exec("ALTER TABLE users ADD COLUMN theme VARCHAR(30) DEFAULT 'mystic'"); }
+catch { db.exec("ALTER TABLE users ADD COLUMN theme VARCHAR(30) DEFAULT 'parchment'"); }
 
 // Werkzeug(pbkdf2:sha256:iterations$salt$hex) 兼容，旧账号无需改密码即可登录
 function hashPassword(password) {
@@ -185,7 +185,7 @@ module.exports = {
   setUserPassword: (id, hash) => db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, id),
   getUserTheme: id => {
     const row = db.prepare('SELECT theme FROM users WHERE id = ?').get(id);
-    return row?.theme || 'mystic';
+    return row?.theme || 'parchment';
   },
   setUserTheme: (id, theme) => db.prepare('UPDATE users SET theme = ? WHERE id = ?').run(theme, id)
 };
