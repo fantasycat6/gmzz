@@ -33,6 +33,10 @@
   .bg-card { padding: 22px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--border); box-shadow: 0 10px 30px var(--shadow); backdrop-filter: blur(16px); }
   .bg-card h3 { display: flex; align-items: center; gap: 10px; color: var(--accent); font-size: 1.05rem; margin-bottom: 10px; }
   .bg-card p { color: var(--text-2); font-size: .92rem; line-height: 1.8; }
+  .bg-card ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .bg-card li { position: relative; padding-left: 17px; margin-bottom: 10px; color: var(--text-2); font-size: .9rem; line-height: 1.75; }
+  .bg-card li:last-child { margin-bottom: 0; }
+  .bg-card li::before { content: ''; position: absolute; left: 2px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: .8; box-shadow: 0 0 0 3px var(--accent-glow); }
 
   /* 搜索 */
   .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
@@ -115,11 +119,23 @@
 
   <section id="background">
     <div class="section-head"><span class="dot">◆</span><h2>世界背景</h2><span class="line"></span></div>
+    <%
+    // 将整段文字拆成条目：句子按句号/感叹号/问号断句，组织列表按顿号拆分
+    function bgList(text, byComma) {
+      if (!text) return [];
+      var parts = byComma
+        ? String(text).split('、')
+        : (String(text).match(/[^。！？]+[。！？]?/g) || []);
+      return parts.map(function (s) {
+        return String(s).trim().replace(/[。！？]+$/, '');
+      }).filter(Boolean);
+    }
+    %>
     <div class="bg-grid">
-      <div class="bg-card fade-up"><h3>🌍 世界观</h3><p><%= background['世界观'] %></p></div>
-      <div class="bg-card fade-up"><h3>📜 历史背景</h3><p><%= background['历史背景'] %></p></div>
-      <div class="bg-card fade-up"><h3>🧪 魔药体系</h3><p><%= background['魔药体系'] %></p></div>
-      <div class="bg-card fade-up"><h3>👥 重要组织</h3><p><%= background['重要组织'] %></p></div>
+      <div class="bg-card fade-up"><h3>🌍 世界观</h3><ul><% bgList(background['世界观']).forEach(function (line) { %><li><%= line %></li><% }); %></ul></div>
+      <div class="bg-card fade-up"><h3>📜 历史背景</h3><ul><% bgList(background['历史背景']).forEach(function (line) { %><li><%= line %></li><% }); %></ul></div>
+      <div class="bg-card fade-up"><h3>🧪 魔药体系</h3><ul><% bgList(background['魔药体系']).forEach(function (line) { %><li><%= line %></li><% }); %></ul></div>
+      <div class="bg-card fade-up"><h3>👥 重要组织</h3><ul><% bgList(background['重要组织'], true).forEach(function (line) { %><li><%= line %></li><% }); %></ul></div>
     </div>
   </section>
 
