@@ -26,7 +26,7 @@ Node 版备份以文件形式存于 `data/backups/`，导出 Markdown 存于 `ex
 npm run build
 ```
 
-`tools/build.js` 会按当前 `data/sequences.json` 重新生成 `d1/seed.sql`（手动全量重置用）与 `shared/init-sql.generated.mjs`（Pages 首次自动初始化用），同时生成默认管理员哈希。可通过环境变量 `SEED_ADMIN_PASSWORD` 指定种子密码。
+`scripts/build.js` 会按当前 `data/sequences.json` 重新生成 `d1/seed.sql`（手动全量重置用）与 `pages-shared/init-sql.generated.mjs`（Pages 首次自动初始化用），同时生成默认管理员哈希。可通过环境变量 `SEED_ADMIN_PASSWORD` 指定种子密码。
 
 ## 密码兼容性
 

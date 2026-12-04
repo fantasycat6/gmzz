@@ -1,8 +1,8 @@
 // 打印页（登录后可见）
-import { currentUser } from '../shared/auth.mjs';
+import { currentUser } from '../pages-shared/auth.mjs';
 import { loadData } from './lib/store.mjs';
 import { ensureInitialized } from './lib/init.mjs';
-import { renderPrintPage } from '../shared/data.mjs';
+import { renderPrintPage } from '../pages-shared/data.mjs';
 
 export async function onRequestGet(context) {
   const { request, env } = context;

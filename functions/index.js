@@ -1,6 +1,6 @@
 // 首页：从 D1 读取数据并用预编译 EJS 模板渲染（Workers 禁用运行时 eval）
-import renderIndex from '../shared/index-template.generated.mjs';
-import { htmlEscape } from '../shared/auth.mjs';
+import renderIndex from '../pages-shared/index-template.generated.mjs';
+import { htmlEscape } from '../pages-shared/auth.mjs';
 import { loadData } from './lib/store.mjs';
 import { ensureInitialized } from './lib/init.mjs';
 

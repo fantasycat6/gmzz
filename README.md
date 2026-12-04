@@ -1,6 +1,6 @@
 # 🔮 诡秘之主 - 序列途径大全
 
-基于《诡秘之主》设定整理的 22 条途径 / 220 个序列资料站。仓库以 **Node.js 版本为主**，保留 **Python（Flask）版本为副**，并提供 **Cloudflare Pages + D1** 的无服务器部署方案。
+基于《诡秘之主》设定整理的 22 条途径 / 220 个序列资料站。本仓库以 **Node.js 为主版本**，提供 **Cloudflare Pages + D1** 无服务器部署方案；原 Python（Flask）实现保留在 `gmzz-python` 分支。
 
 ## 功能
 
@@ -15,16 +15,18 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| `server.js` | Node 主服务入口（Express） |
-| `lib/` | Node 版数据库、认证、导出逻辑 |
-| `templates/` | 页面模板（Node 版由 EJS 渲染） |
-| `functions/` | Cloudflare Pages Functions：API 与动态页面 |
-| `shared/` | Node / Pages 共用的 ESM 模块（含预编译首页模板） |
+| `node/` | Node 主服务与数据层（`server.js`、`db.js`、`auth.js`、`data.js`） |
+| `functions/` | Cloudflare Pages Functions：API 与动态页面（目录名由 Cloudflare 约定，不能改） |
+| `pages-shared/` | Pages 专用 ESM 模块（含构建期预编译的首页模板与初始化 SQL） |
+| `templates/` | 页面模板源文件（Node 版由 EJS 渲染，Pages 版在构建期预编译） |
 | `public/` | Pages 静态页面（`npm run build` 生成） |
+| `data/` | 内容源 `sequences.json`、本地 SQLite 数据库与备份 |
 | `d1/` | D1 建表脚本与种子数据 |
-| `python/` | Python（Flask）副版本，保留原始实现 |
+| `scripts/` | 构建、模板同步与启动脚本 |
+| `exports/` | Node 版 Markdown 导出目录 |
 | `docs/` | 架构、数据库、API、Cloudflare 部署文档 |
-| `data/sequences.json` | 站点数据源 |
+
+Python（Flask）历史版本：<https://github.com/fantasycat6/gmzz/tree/gmzz-python>
 
 ## 快速开始（Node 主版本）
 
@@ -35,9 +37,9 @@ npm install
 npm start
 ```
 
-访问 <http://127.0.0.1:5000>。端口可用 `PORT=5001 npm start` 修改。
+访问 <http://127.0.0.1:5000>。端口可用 `PORT=5001 npm start` 修改；Windows 也可运行 `scripts/start.bat`。
 
-默认管理员：`admin` / `123456kl;'`。**部署前请立即修改密码**。
+默认管理员：`admin` / `123456kl;'`。**启动后请立即修改密码**。
 
 ## Cloudflare Pages + D1
 

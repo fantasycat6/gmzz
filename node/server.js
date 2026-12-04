@@ -8,14 +8,14 @@ const express = require('express');
 const ejs = require('ejs');
 const multer = require('multer');
 
-const store = require('./lib/db');
+const store = require('./db');
 const {
   ROOT, BACKUP_DIR, EXPORT_DIR, db, loadData, exportData, importFromJson,
   hashPassword, checkPassword, seedUsers, ensureSeedData, nowString,
   findUserById, findUserByName, setUserPassword
 } = store;
-const auth = require('./lib/auth');
-const { generateMarkdown, generatePrintHtml, renderPrintPage } = require('./lib/data');
+const auth = require('./auth');
+const { generateMarkdown, generatePrintHtml, renderPrintPage } = require('./data');
 
 seedUsers();
 ensureSeedData();

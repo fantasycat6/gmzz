@@ -1,10 +1,15 @@
 // 从 Python 版 app.py 提取页面模板，转换为 Node/EJS 版本。
-// 仅在需要重新同步页面时使用：node tools/extract-templates.js <python-app.py 路径>
+// 仅在需要重新同步页面时使用：node scripts/extract-templates.js <python-app.py 路径>
+// Python 版已移至 fantasycat6/gmzz 的 gmzz-python 分支，请先检出该分支或提供外部路径。
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = process.argv[2] || path.resolve(__dirname, '..', 'python', 'app.py');
+const src = process.argv[2];
+if (!src) {
+  console.error('用法: node scripts/extract-templates.js <python-app.py 路径>');
+  process.exit(1);
+}
 const root = path.resolve(__dirname, '..');
 const code = fs.readFileSync(src, 'utf8');
 

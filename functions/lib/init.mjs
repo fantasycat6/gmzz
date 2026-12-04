@@ -1,5 +1,5 @@
 // Pages Functions 启动时自动初始化 D1：仅在空库且未标记时写入种子数据，重复请求不覆盖已有数据。
-import { SCHEMA_STATEMENTS, SEED_STATEMENTS } from '../../shared/init-sql.generated.mjs';
+import { SCHEMA_STATEMENTS, SEED_STATEMENTS } from '../../pages-shared/init-sql.generated.mjs';
 
 const ready = new WeakSet();
 

@@ -15,14 +15,14 @@ const write = (rel, content) => {
   console.log(`已生成 ${rel}`);
 };
 
-// 1. lib/data.js -> shared/data.mjs（ESM，供 Pages Functions 复用）
-let dataSrc = read('lib/data.js')
+// 1. node/data.js -> pages-shared/data.mjs（ESM，供 Pages Functions 复用）
+let dataSrc = read('node/data.js')
   .replace(/^'use strict';\s*/m, '')
   .replace(/module\.exports\s*=\s*\{[^}]*\};?\s*$/m, '');
 for (const name of ['generateMarkdown', 'generatePrintHtml', 'renderPrintPage']) {
   dataSrc = dataSrc.replace(new RegExp(`^function ${name}\\(`, 'm'), `export function ${name}(`);
 }
-write('shared/data.mjs', dataSrc);
+write('pages-shared/data.mjs', dataSrc);
 
 // 2. templates/index.ejs -> 预编译 EJS 函数（Workers 禁止运行时 new Function）
 const template = ejs.compile(read('templates/index.ejs'), {
@@ -31,7 +31,7 @@ const template = ejs.compile(read('templates/index.ejs'), {
   destructuredLocals: ['paths', 'background', 'pathways'],
   filename: 'index.ejs'
 });
-write('shared/index-template.generated.mjs',
+write('pages-shared/index-template.generated.mjs',
   String(template).replace(/^function anonymous/, 'export default function renderIndex') + '\n');
 
 // 3. public/ 静态页面（登录/注册/用户中心/后台/下载页）
@@ -93,7 +93,7 @@ const schemaStatements = read('d1/schema.sql')
   .split(';')
   .map(part => part.split('\n').filter(line => !line.trim().startsWith('--')).join('\n').trim())
   .filter(Boolean);
-write('shared/init-sql.generated.mjs',
+write('pages-shared/init-sql.generated.mjs',
   '// 由 npm run build 自动生成，请勿手工编辑\n' +
   `export const SCHEMA_STATEMENTS = ${JSON.stringify(schemaStatements, null, 2)};\n` +
   `export const SEED_STATEMENTS = ${JSON.stringify(seedStatements, null, 2)};\n`);

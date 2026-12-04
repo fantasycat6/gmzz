@@ -2,10 +2,10 @@
 import {
   SESSION_COOKIE, serializeCookie, clearCookie, signSession, currentUser,
   checkPassword, hashPassword
-} from '../../shared/auth.mjs';
+} from '../../pages-shared/auth.mjs';
 import { loadData, exportData, importFromJson, nowString } from '../lib/store.mjs';
 import { ensureInitialized } from '../lib/init.mjs';
-import { generateMarkdown } from '../../shared/data.mjs';
+import { generateMarkdown } from '../../pages-shared/data.mjs';
 
 const secret = env => env.SESSION_SECRET || 'gmzz_secret_key_2024';
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {

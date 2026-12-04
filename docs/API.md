@@ -1,6 +1,6 @@
 # API 接口
 
-Node 版（`server.js`）与 Cloudflare Pages 版（`functions/api/[[path]].js`）实现同一组 `/api/*` 路由。鉴权使用签名 Cookie `gmzz_session`。
+Node 版（`node/server.js`）与 Cloudflare Pages 版（`functions/api/[[path]].js`）实现同一组 `/api/*` 路由。鉴权使用签名 Cookie `gmzz_session`。
 
 ## 公共接口
 

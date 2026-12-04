@@ -106,7 +106,7 @@ npm run cf:deploy
 
 ## 注意事项
 
-- Pages Functions 运行在 Workers 运行时，没有文件系统、不支持 `new Function`；因此首页模板在构建期预编译为 `shared/index-template.generated.mjs`。
+- Pages Functions 运行在 Workers 运行时，没有文件系统、不支持 `new Function`；因此首页模板在构建期预编译为 `pages-shared/index-template.generated.mjs`。
 - Pages 版备份与 Markdown 导出存于 D1 的 `backups` / `exports` 表，不产生本地文件。
-- `npm run build` 会覆盖 `public/`、`shared/data.mjs`、`shared/index-template.generated.mjs` 和 `d1/seed.sql`，不要手工编辑这些生成文件。
+- `npm run build` 会覆盖 `public/`、`pages-shared/data.mjs`、`pages-shared/index-template.generated.mjs` 和 `d1/seed.sql`，不要手工编辑这些生成文件。
 - 站点内容基于《诡秘之主》设定整理，请仅用于个人学习与非商业用途。
