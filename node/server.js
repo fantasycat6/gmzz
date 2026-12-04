@@ -15,7 +15,7 @@ const {
   findUserById, findUserByName, setUserPassword, getUserTheme, setUserTheme
 } = store;
 const auth = require('./auth');
-const { generateMarkdown, generatePrintHtml, renderPrintPage } = require('./data');
+const { generateMarkdown, renderPrintPage } = require('./data');
 
 seedUsers();
 ensureSeedData();
@@ -170,7 +170,7 @@ app.get('/print', auth.requireLogin, (req, res) => {
 
 // 优先使用本机 Chrome/Edge 无头模式生成 PDF；未安装浏览器时回退到打印对话框
 app.get('/download/pdf', auth.requireLogin, (req, res) => {
-  const html = generatePrintHtml(dataOf());
+  const html = renderPrintPage(dataOf()) + '<style>.print-btn{display:none!important}</style>';
   const tmpHtml = path.join(os.tmpdir(), `gmzz-print-${process.pid}-${Date.now()}.html`);
   const tmpPdf = tmpHtml.replace(/\.html$/, '.pdf');
   const candidates = [

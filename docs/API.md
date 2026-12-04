@@ -47,7 +47,7 @@ Node 版（`node/server.js`）与 Cloudflare Pages 版（`functions/api/[[path]]
 | `/admin` | 管理后台 | 静态页面 + 管理接口 |
 | `/print` | 打印页 | 动态渲染，需登录 |
 | `/download/md` | 下载说明页 | 静态页面 |
-| `/download/pdf` | PDF | Node: 浏览器无头生成真实 PDF；Pages: 返回打印版 HTML 并自动唤起打印对话框 |
+| `/download/pdf` | PDF | 与 `/print` 完全相同的美化打印版样式；Node: 浏览器无头生成真实 PDF；Pages: 返回该 HTML 并自动唤起打印对话框 |
 
 ## 差异说明
 

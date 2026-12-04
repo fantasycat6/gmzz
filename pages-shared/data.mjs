@@ -14,6 +14,22 @@ const abilityMd = text => abilityItems(text).map(x => '• ' + x).join('<br>') |
 const esc = v => String(v ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// 世界背景拆条：与首页展示一致——句子按句号/感叹号/问号断句，重要组织按顿号拆分
+function bgList(text, byComma) {
+  if (!text) return [];
+  const parts = byComma
+    ? String(text).split('、')
+    : (String(text).match(/[^。！？]+[。！？]?/g) || []);
+  return parts.map(x => String(x).trim().replace(/[。！？]+$/, '')).filter(Boolean);
+}
+const bgMd = (text, byComma) => bgList(text, byComma).map(x => `- ${x}`).join('\n') || '-';
+const bgHtml = (text, byComma) => {
+  const items = bgList(text, byComma);
+  return items.length
+    ? '<ul class="bg-list">' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+    : '';
+};
+
 export function generateMarkdown(data) {
   const bg = data['背景设定'] || {};
   const paths = data['途径'] || [];
@@ -27,16 +43,16 @@ export function generateMarkdown(data) {
 ## 📖 世界背景
 
 ### 🌍 世界观
-${s(bg['世界观'])}
+${bgMd(bg['世界观'])}
 
 ### 📜 历史背景
-${s(bg['历史背景'])}
+${bgMd(bg['历史背景'])}
 
 ### 🧪 魔药体系
-${s(bg['魔药体系'])}
+${bgMd(bg['魔药体系'])}
 
 ### 👥 重要组织
-${s(bg['重要组织'])}
+${bgMd(bg['重要组织'], true)}
 
 ---
 
@@ -90,6 +106,8 @@ th.col-seq, td.col-seq, th.col-name, td.col-name { text-align: center !important
 td.col-name { white-space: nowrap; }
 .ability-list { margin: 0; padding-left: 14pt; }
 .ability-list li { margin: 1pt 0; }
+.bg-list { margin: 3pt 0 6pt 0; padding-left: 14pt; }
+.bg-list li { margin: 1pt 0; }
 .path-section { page-break-inside: avoid; margin-bottom: 8pt; }
 .meta { color: #555 !important; font-size: 8pt; }
 .ability-text { color: #000 !important; font-size: 8pt; }
@@ -101,10 +119,10 @@ strong { color: #000 !important; }
 <p class="subtitle">作者: 小泡泡 | 更新时间: ${dateStr()}</p>
 
 <h2>世界背景</h2>
-<h3>世界观</h3><p>${s(bg['世界观'])}</p>
-<h3>历史背景</h3><p>${s(bg['历史背景'])}</p>
-<h3>魔药体系</h3><p>${s(bg['魔药体系'])}</p>
-<h3>重要组织</h3><p>${s(bg['重要组织'])}</p>
+<h3>世界观</h3>${bgHtml(bg['世界观'])}
+<h3>历史背景</h3>${bgHtml(bg['历史背景'])}
+<h3>魔药体系</h3>${bgHtml(bg['魔药体系'])}
+<h3>重要组织</h3>${bgHtml(bg['重要组织'], true)}
 
 <h2>序列途径 (共${paths.length}条)</h2>
 `;
@@ -174,6 +192,10 @@ td.col-name { white-space: nowrap; }
 .bg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
 .bg-card { background: #f8f9fa; padding: 15px; border-radius: 10px; border-left: 4px solid #4facfe; }
 .bg-card h3 { color: #4facfe; margin-top: 0; }
+.bg-card ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.bg-card li { position: relative; padding-left: 16px; margin-bottom: 6px; color: #444; font-size: 8pt; line-height: 1.6; }
+.bg-card li:last-child { margin-bottom: 0; }
+.bg-card li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: #4facfe; }
 footer { text-align: center; padding: 20px; color: #888; font-size: 8pt; border-top: 1px solid #eee; margin-top: 20px; }
 @media print { .print-btn { display: none; } body { padding: 0; } .path-card { box-shadow: none; } }
 </style>
@@ -188,10 +210,10 @@ footer { text-align: center; padding: 20px; color: #888; font-size: 8pt; border-
 
 <h2>📖 世界背景</h2>
 <div class="bg-grid">
-<div class="bg-card"><h3>🌍 世界观</h3><p>${s(bg['世界观'])}</p></div>
-<div class="bg-card"><h3>📜 历史背景</h3><p>${s(bg['历史背景'])}</p></div>
-<div class="bg-card"><h3>🧪 魔药体系</h3><p>${s(bg['魔药体系'])}</p></div>
-<div class="bg-card"><h3>👥 重要组织</h3><p>${s(bg['重要组织'])}</p></div>
+<div class="bg-card"><h3>🌍 世界观</h3>${bgHtml(bg['世界观'])}</div>
+<div class="bg-card"><h3>📜 历史背景</h3>${bgHtml(bg['历史背景'])}</div>
+<div class="bg-card"><h3>🧪 魔药体系</h3>${bgHtml(bg['魔药体系'])}</div>
+<div class="bg-card"><h3>👥 重要组织</h3>${bgHtml(bg['重要组织'], true)}</div>
 </div>
 
 <h2>🛤️ 序列途径 (共${paths.length}条)</h2>

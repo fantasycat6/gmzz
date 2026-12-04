@@ -34,19 +34,8 @@
     <div class="actions">
       <a href="/api/download/md-file" class="btn primary">⬇️ 下载 Markdown</a>
       <a href="/print" target="_blank" class="btn">🖨️ 打印版</a>
-      <a href="/download/pdf" target="_blank" class="btn ghost" id="pdfBtn">📄 PDF</a>
     </div>
     <a href="/" class="back">← 返回首页</a>
   </main>
-<script>
-  // PDF 需登录：未登录跳转登录页
-  fetch('/api/user/status').then(function (r) { return r.json(); }).then(function (d) {
-    if (d && d.logged_in) return;
-    document.getElementById('pdfBtn').addEventListener('click', function (e) {
-      e.preventDefault();
-      location.href = '/login';
-    });
-  }).catch(function () {});
-</script>
 </body>
 </html>
