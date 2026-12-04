@@ -2,9 +2,13 @@
 import { loadData } from '../lib/store.mjs';
 import { ensureInitialized } from '../lib/init.mjs';
 import { generatePrintHtml } from '../../pages-shared/data.mjs';
+import { currentUser } from '../../pages-shared/auth.mjs';
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet(context) {
+  const { request, env } = context;
   await ensureInitialized(env);
+  const user = await currentUser(request, env);
+  if (!user) return Response.redirect(new URL('/login', request.url), 302);
   const data = await loadData(env);
   const html = generatePrintHtml(data) +
     '<script>window.addEventListener("load", () => window.print())</script>';

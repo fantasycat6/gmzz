@@ -115,7 +115,7 @@
     <div class="actions">
       <a href="/api/download/md-file" class="btn primary">📥 下载 Markdown</a>
       <a href="/print" target="_blank" class="btn">🖨️ 打印版</a>
-      <a href="/download/pdf" target="_blank" class="btn ghost">📄 PDF 文档</a>
+      <a href="/download/pdf" target="_blank" class="btn ghost" id="pdfBtn" onclick="return openPdf(event)">📄 PDF 文档</a>
     </div>
   </section>
 
@@ -281,11 +281,10 @@
         '<div class="user-menu"><button><span class="avatar">' + (d.username || '?').charAt(0).toUpperCase() + '</span>' + d.username + ' ▾</button>' +
         '<div class="dropdown" id="userDropdown">' +
         '<a href="/user">👤 用户中心</a>' +
-        '<a href="/download/md" target="_blank">📥 下载</a>' +
-        '<a href="/print" target="_blank">🖨️ 打印</a>' +
         (d.role === 'admin' ? '<a href="/admin">⚙️ 管理后台</a>' : '') +
+        '<a href="/">🏠 返回网站</a>' +
         '<div class="sep"></div>' +
-        '<a href="/api/logout">🚪 登出</a></div></div>';
+        '<a href="/api/logout">🚪 退出登录</a></div></div>';
       nav.querySelector('button').addEventListener('click', function (e) {
         e.stopPropagation();
         document.getElementById('userDropdown').classList.toggle('show');
@@ -296,7 +295,33 @@
       });
     }
   }
-  fetch('/api/user/status').then(function (r) { return r.json(); }).then(renderUserNav).catch(function () {});
+  var loginState = null;
+  fetch('/api/user/status').then(function (r) { return r.json(); }).then(function (d) {
+    loginState = d;
+    renderUserNav(d);
+  }).catch(function () {});
+
+  // PDF 需登录后访问：未登录则提示并跳转登录页
+  function openPdf(e) {
+    e.preventDefault();
+    var url = e.currentTarget.href;
+    function proceed() {
+      if (loginState && loginState.logged_in) {
+        window.open(url, '_blank');
+      } else {
+        showToast('请先登录后再下载 PDF 文档');
+        setTimeout(function () { location.href = '/login'; }, 900);
+      }
+    }
+    if (loginState === null) {
+      fetch('/api/user/status').then(function (r) { return r.json(); }).then(function (d) {
+        loginState = d; renderUserNav(d); proceed();
+      }).catch(proceed);
+    } else {
+      proceed();
+    }
+    return false;
+  }
 
   // hash 定位
   function applyHash() {

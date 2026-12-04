@@ -6,6 +6,14 @@ const timeStr = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
+// 能力文本按换行拆成条目；Markdown 表格单元格内不能用换行，改用 <br> + 圆点
+function abilityItems(text) {
+  return String(text ?? '').split(/[\r\n]+/).map(x => x.trim()).filter(Boolean);
+}
+const abilityMd = text => abilityItems(text).map(x => '• ' + x).join('<br>') || '-';
+const esc = v => String(v ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export function generateMarkdown(data) {
   const bg = data['背景设定'] || {};
   const paths = data['途径'] || [];
@@ -48,7 +56,7 @@ ${s(bg['重要组织'])}
     if (p['相关人物']) md += `- **相关人物**: ${p['相关人物']}\n`;
     md += '\n**序列能力:**\n\n| 序列 | 名称 | 能力 |\n|:---:|:---:|:---|\n';
     for (const seq of p['序列'] || []) {
-      md += `| ${seq['序号']} | ${seq['名称']} | ${seq['能力']} |\n`;
+      md += `| ${seq['序号']} | ${seq['名称']} | ${abilityMd(seq['能力'])} |\n`;
     }
     md += '\n---\n';
   }
@@ -74,9 +82,12 @@ h2 { border-bottom: 1px solid #333; padding-bottom: 3pt; margin-top: 12pt; font-
 h3 { margin-top: 8pt; color: #333 !important; font-size: 10pt; }
 p { margin: 4pt 0; color: #000 !important; }
 table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 8pt; }
-th, td { border: 1px solid #888; padding: 4pt; text-align: left; }
+th, td { border: 1px solid #888; padding: 4pt; text-align: left; vertical-align: top; }
 th { background: #eee !important; color: #000 !important; }
 td { color: #000 !important; }
+td.col-name { white-space: nowrap; }
+.ability-list { margin: 0; padding-left: 14pt; }
+.ability-list li { margin: 1pt 0; }
 .path-section { page-break-inside: avoid; margin-bottom: 8pt; }
 .meta { color: #555 !important; font-size: 8pt; }
 .ability-text { color: #000 !important; font-size: 8pt; }
@@ -105,7 +116,11 @@ strong { color: #000 !important; }
     if (p['相关人物']) html += `<p><strong>相关人物:</strong> ${p['相关人物']}</p>\n`;
     html += '    <table>\n        <tr><th>序列</th><th>名称</th><th>能力</th></tr>\n';
     for (const seq of p['序列'] || []) {
-      html += `        <tr><td>${seq['序号']}</td><td>${seq['名称']}</td><td>${seq['能力']}</td></tr>\n`;
+      const items = abilityItems(seq['能力']);
+      const abilityHtml = items.length
+        ? '<ul class="ability-list">' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+        : '-';
+      html += `        <tr><td>${seq['序号']}</td><td class="col-name">${esc(seq['名称'])}</td><td>${abilityHtml}</td></tr>\n`;
     }
     html += '    </table>\n</div>\n';
   }
@@ -141,8 +156,11 @@ p { margin: 4px 0; color: #444; }
 .meta-item { background: #f5f5f5; padding: 6px 10px; border-radius: 6px; font-size: 8pt; }
 .meta-item .label { color: #888; }
 table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 8pt; }
-th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
 th { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; font-weight: bold; }
+td.col-name { white-space: nowrap; }
+.ability-list { margin: 0; padding-left: 18px; }
+.ability-list li { margin: 2px 0; }
 .seq-high { background: #e3f2fd; }
 .seq-mid { background: #f3e5f5; }
 .seq-low { background: #ffebee; }
@@ -190,7 +208,11 @@ footer { text-align: center; padding: 20px; color: #888; font-size: 8pt; border-
     html += '</div>\n<table>\n<tr><th>序列</th><th>名称</th><th>能力</th></tr>\n';
     for (const seq of p['序列'] || []) {
       const cls = seq['序号'] === 0 ? 'seq-god' : seq['序号'] >= 7 ? 'seq-high' : seq['序号'] >= 4 ? 'seq-mid' : 'seq-low';
-      html += `<tr class="${cls}"><td>${seq['序号']}</td><td>${seq['名称']}</td><td>${seq['能力']}</td></tr>\n`;
+      const items = abilityItems(seq['能力']);
+      const abilityHtml = items.length
+        ? '<ul class="ability-list">' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
+        : '-';
+      html += `<tr class="${cls}"><td>${seq['序号']}</td><td class="col-name">${esc(seq['名称'])}</td><td>${abilityHtml}</td></tr>\n`;
     }
     html += '</table>\n</div>\n';
   });

@@ -82,14 +82,13 @@
     <button class="nav-btn" data-section="backup"><span class="ico">💾</span><span class="txt">备份与恢复</span></button>
     <button class="nav-btn" data-section="password"><span class="ico">🔐</span><span class="txt">修改密码</span></button>
   </nav>
-  <div class="foot"><a href="/">← 返回网站</a><br><a href="/api/logout">退出登录</a></div>
 </aside>
 
 <div class="main">
   <header class="topbar">
     <h1>⚙️ 管理后台</h1>
     <div class="spacer"></div>
-    <span class="badge accent">管理员</span>
+    <div class="user-menu" id="adminUserNav"></div>
   </header>
   <div class="content">
     <div id="password" class="section">
@@ -182,6 +181,30 @@
 <div class="toast-msg" id="msg"></div>
 
 <script>
+  // 顶栏用户下拉（与首页一致）
+  (function () {
+    var nav = document.getElementById('adminUserNav');
+    fetch('/api/user/status').then(function (r) { return r.json(); }).then(function (d) {
+      var name = (d && d.logged_in) ? d.username : '管理员';
+      var initial = (name || '?').charAt(0).toUpperCase();
+      nav.innerHTML =
+        '<button><span class="avatar">' + initial + '</span>' + name + ' ▾</button>' +
+        '<div class="dropdown" id="adminDropdown">' +
+        '<a href="/user">👤 用户中心</a>' +
+        '<a href="/">🏠 返回网站</a>' +
+        '<div class="sep"></div>' +
+        '<a href="/api/logout">🚪 退出登录</a></div>';
+      nav.querySelector('button').addEventListener('click', function (e) {
+        e.stopPropagation();
+        document.getElementById('adminDropdown').classList.toggle('show');
+      });
+      document.addEventListener('click', function (e) {
+        var dd = document.getElementById('adminDropdown');
+        if (dd && !dd.contains(e.target)) dd.classList.remove('show');
+      });
+    }).catch(function () {});
+  })();
+
   let currentPathwayId = null;
   function notify(msg) {
     var el = document.getElementById('msg');
