@@ -85,6 +85,8 @@ table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 8pt; }
 th, td { border: 1px solid #888; padding: 4pt; text-align: left; vertical-align: top; }
 th { background: #eee !important; color: #000 !important; }
 td { color: #000 !important; }
+/* 序列 / 名称列：水平、垂直双向居中 */
+th.col-seq, td.col-seq, th.col-name, td.col-name { text-align: center !important; vertical-align: middle !important; }
 td.col-name { white-space: nowrap; }
 .ability-list { margin: 0; padding-left: 14pt; }
 .ability-list li { margin: 1pt 0; }
@@ -114,13 +116,13 @@ strong { color: #000 !important; }
 <p><strong>特点:</strong> ${s(p['特点'])}</p>
 `;
     if (p['相关人物']) html += `<p><strong>相关人物:</strong> ${p['相关人物']}</p>\n`;
-    html += '    <table>\n        <tr><th>序列</th><th>名称</th><th>能力</th></tr>\n';
+    html += '    <table>\n        <tr><th class="col-seq">序列</th><th class="col-name">名称</th><th>能力</th></tr>\n';
     for (const seq of p['序列'] || []) {
       const items = abilityItems(seq['能力']);
       const abilityHtml = items.length
         ? '<ul class="ability-list">' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
         : '-';
-      html += `        <tr><td>${seq['序号']}</td><td class="col-name">${esc(seq['名称'])}</td><td>${abilityHtml}</td></tr>\n`;
+      html += `        <tr><td class="col-seq">${seq['序号']}</td><td class="col-name">${esc(seq['名称'])}</td><td>${abilityHtml}</td></tr>\n`;
     }
     html += '    </table>\n</div>\n';
   }
@@ -158,6 +160,8 @@ p { margin: 4px 0; color: #444; }
 table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 8pt; }
 th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
 th { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; font-weight: bold; }
+/* 序列 / 名称列：水平、垂直双向居中 */
+th.col-seq, td.col-seq, th.col-name, td.col-name { text-align: center !important; vertical-align: middle !important; }
 td.col-name { white-space: nowrap; }
 .ability-list { margin: 0; padding-left: 18px; }
 .ability-list li { margin: 2px 0; }
@@ -205,14 +209,14 @@ footer { text-align: center; padding: 20px; color: #888; font-size: 8pt; border-
 <div class="meta-item" style="flex:2;"><span class="label">特点:</span> ${s(p['特点'])}</div>
 `;
     if (p['相关人物']) html += `<div class="meta-item" style="flex:2;"><span class="label">相关人物:</span> ${p['相关人物']}</div>\n`;
-    html += '</div>\n<table>\n<tr><th>序列</th><th>名称</th><th>能力</th></tr>\n';
+    html += '</div>\n<table>\n<tr><th class="col-seq">序列</th><th class="col-name">名称</th><th>能力</th></tr>\n';
     for (const seq of p['序列'] || []) {
       const cls = seq['序号'] === 0 ? 'seq-god' : seq['序号'] >= 7 ? 'seq-high' : seq['序号'] >= 4 ? 'seq-mid' : 'seq-low';
       const items = abilityItems(seq['能力']);
       const abilityHtml = items.length
         ? '<ul class="ability-list">' + items.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'
         : '-';
-      html += `<tr class="${cls}"><td>${seq['序号']}</td><td class="col-name">${esc(seq['名称'])}</td><td>${abilityHtml}</td></tr>\n`;
+      html += `<tr class="${cls}"><td class="col-seq">${seq['序号']}</td><td class="col-name">${esc(seq['名称'])}</td><td>${abilityHtml}</td></tr>\n`;
     }
     html += '</table>\n</div>\n';
   });
