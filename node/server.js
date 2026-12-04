@@ -26,6 +26,11 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json({ limit: '20mb' }));
 app.use('/static', express.static(path.join(ROOT, 'public')));
 app.use('/assets', express.static(path.join(ROOT, 'public', 'assets')));
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(ROOT, 'public', 'favicon.ico'), {
+    headers: { 'Content-Type': 'image/vnd.microsoft.icon', 'Cache-Control': 'public, max-age=86400' }
+  });
+});
 app.set('view engine', 'ejs');
 app.set('views', path.join(ROOT, 'templates'));
 

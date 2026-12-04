@@ -91,3 +91,6 @@ write('pages-shared/init-sql.generated.mjs',
   `export const SCHEMA_STATEMENTS = ${JSON.stringify(schemaStatements, null, 2)};\n` +
   `export const SEED_STATEMENTS = ${JSON.stringify(seedStatements, null, 2)};\n`);
 console.log(`种子数据：${pathId} 条途径 / ${seqId} 个序列`);
+
+// 5. 站点图标
+require('./generate-favicon');

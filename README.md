@@ -23,11 +23,11 @@
 | `functions/` | Cloudflare Pages Functions：API 与动态页面（目录名由 Cloudflare 约定，不能改） |
 | `pages-shared/` | Pages 专用 ESM 模块（含构建期预编译的首页模板与初始化 SQL） |
 | `templates/` | 页面模板源文件（Node 版由 EJS 渲染，Pages 版在构建期预编译） |
-| `public/` | Pages 静态页面（`npm run build` 生成） |
+| `public/` | Pages 静态页面与 `favicon.ico`（`npm run build` 生成） |
 | `public/assets/` | 共享前端资源：`theme.css`（5 套主题变量 + 通用组件）、`theme.js`（主题切换器） |
 | `data/` | 内容源 `sequences.json`、本地 SQLite 数据库与备份 |
 | `d1/` | D1 建表脚本与种子数据 |
-| `scripts/` | 构建、模板同步与启动脚本 |
+| `scripts/` | 构建、模板同步、favicon 生成与启动脚本 |
 | `exports/` | Node 版 Markdown 导出目录 |
 | `docs/` | 架构、数据库、API、Cloudflare 部署文档 |
 
