@@ -1,6 +1,6 @@
 -- 由 npm run build 自动生成，请勿手工编辑
 DELETE FROM sequences; DELETE FROM pathways; DELETE FROM backgrounds; DELETE FROM users;
-INSERT INTO users (username, password_hash, role, created_at) VALUES ('admin', 'pbkdf2:sha256:600000$SatRIxdfIFhUa7T1$594ac1216df9be1471e18b59c7f894f3af4f2770cc76b189be4151cd5475f38f', 'admin', datetime('now'));
+INSERT INTO users (username, password_hash, role, theme, created_at) VALUES ('admin', 'pbkdf2:sha256:600000$s_2pr-G3st1MstFm$0b519eeaec11e9afc9e9e8637c370695afdb01b6ef67f20762abfa2c5da75762', 'admin', 'mystic', datetime('now'));
 INSERT INTO backgrounds (world_view, history, potion_system, organizations) VALUES ('《诡秘之主》是爱潜水的乌贼创作的西方玄幻小说，设定在蒸汽朋克与克苏鲁风格融合的世界。非凡者通过服用魔药晋升序列，获取超凡力量。世界分为东大陆和西大陆，有着丰富的历史和神秘的超凡体系。', '远古时代，宇宙诞生自原初。原初分裂为二十二条神之途径，每条途径有0-9十个序列。序列0为完整的神性，序列9为起点。每个序列的晋升都需要服用对应的魔药并完成相应仪式。', '非凡者通过服用魔药晋升序列。魔药配方包含主材料、辅助材料和晋升仪式。每个序列都有其对应的魔药配方，晋升时需要承受对应序列的考验和仪式。', '值夜者（黑夜教会）、烈阳教会、风暴教会、知识与智慧之神教会、铁血十字会、要素黎明、摩斯苦修会等。');
 INSERT INTO pathways (id, name, english, alias, symbol, feature, related_chars, myth_form, color) VALUES (1, '占卜家途径', 'The Fool', '愚者', '玄色旗帜', '能够制造秘偶，擅长欺骗与伪装，拥有极强的生存能力', '克莱恩·莫雷蒂、格尔曼·斯帕罗、阿兹克·艾格斯', '伸出无数滑腻触手的幽深晦暗的蠕虫旋涡', '#4a90d9');
 INSERT INTO sequences (id, pathway_id, seq_num, name, ability, main_material, aux_material, potion_look, ritual, role_rules, feature_look, myth_form) VALUES (1, 1, 9, '占卜家', '灵感：虽然视力、听力和触觉都未得到提升，但依旧能''看''到被挡住的事物，能''听''见微弱的脚步声。

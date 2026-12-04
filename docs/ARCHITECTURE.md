@@ -33,6 +33,7 @@
 - `functions/print.js`、`functions/download/pdf.js`：打印相关页面。
 - `functions/lib/init.mjs`：所有 Functions 入口统一调用，首次请求时自动建表；仅在空库且无 `gmzz_meta` 标记时原子写入种子数据，后续请求不会覆盖已有内容。
 - `public/`：登录、注册、用户中心、后台、下载页等静态资源，由 `npm run build` 从 `templates/` 同步生成。
+- `public/assets/theme.css`、`theme.js`：共享主题系统。前者定义 5 套 CSS 变量（`html[data-theme]`）与通用组件（按钮、卡片、表单、顶栏、表格等），后者实现右下角切换面板与偏好持久化（Cookie + localStorage + `/api/theme`）。所有页面只引用这两个文件即可获得一致外观与主题切换能力。
 - `pages-shared/`：Pages 专用 ESM 模块。`scripts/build.js` 会把 `node/data.js` 转成 `pages-shared/data.mjs`，把 `templates/index.ejs` 预编译为 `pages-shared/index-template.generated.mjs`，并生成 `pages-shared/init-sql.generated.mjs`（自动初始化用的 SQL 语句数组）。Workers 运行时禁止 `new Function`，因此模板必须在构建期编译。
 - `d1/`：数据库结构与种子数据。Pages 版没有文件系统，备份与 Markdown 导出分别存入 `backups`、`exports` 表。
 

@@ -1,59 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN" data-theme="mystic">
 <head>
-    <meta charset="UTF-8">
-    <title>下载 - 诡秘之主</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e, #16213e);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-        }
-        .card {
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 50px;
-            text-align: center;
-            border: 1px solid rgba(79,172,254,0.3);
-            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
-            max-width: 500px;
-        }
-        .icon { font-size: 80px; margin-bottom: 20px; }
-        h1 { color: #4facfe; font-size: 28px; margin-bottom: 15px; }
-        p { color: #aaa; font-size: 16px; margin-bottom: 30px; }
-        .info { background: rgba(79,172,254,0.15); border-radius: 12px; padding: 20px; margin-bottom: 30px; }
-        .info span { display: block; color: #4facfe; font-size: 14px; margin: 8px 0; }
-        .btn {
-            display: inline-block;
-            padding: 15px 40px;
-            background: linear-gradient(135deg, #4facfe, #00f2fe);
-            color: #1a1a2e;
-            text-decoration: none;
-            border-radius: 30px;
-            font-weight: bold;
-            font-size: 16px;
-            margin: 10px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>下载资源 · 诡秘之主</title>
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/theme.js"></script>
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  .dl { width: 100%; max-width: 540px; padding: 44px; border-radius: 24px; background: var(--glass); border: 1px solid var(--border); box-shadow: 0 24px 60px var(--shadow); backdrop-filter: blur(20px); text-align: center; animation: fade-up .5s ease; }
+  .dl .icon { font-size: 72px; margin-bottom: 16px; line-height: 1; }
+  .dl h1 { font-size: 1.9rem; margin-bottom: 8px; }
+  .dl .sub { color: var(--text-2); margin-bottom: 26px; }
+  .features { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin-bottom: 28px; }
+  .features div { display: flex; align-items: center; gap: 10px; padding: 7px 0; color: var(--text-2); font-size: .95rem; }
+  .features div::before { content: '✓'; color: var(--accent); font-weight: 800; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .back { display: inline-block; margin-top: 22px; font-size: .9rem; color: var(--text-3); }
+  .back:hover { color: var(--accent); }
+</style>
 </head>
 <body>
-    <div class="card">
-        <div class="icon">📥</div>
-        <h1>诡秘之主 - 序列途径</h1>
-        <p>22条途径 · 220个序列详细数据</p>
-        <div class="info">
-            <span>📖 途径介绍与序列详情</span>
-            <span>🧪 魔药配方与材料</span>
-            <span>✨ 神话生物形态描述</span>
-            <span>📝 扮演守则与非特性外观</span>
-        </div>
-        <a href="/api/download/md-file" class="btn">⬇️ 点击下载 Markdown</a>
+  <main class="dl">
+    <div class="icon">📥</div>
+    <h1>序列途径大全</h1>
+    <p class="sub">22 条途径 · 220 个序列 · 完整设定资料</p>
+    <div class="features">
+      <div>途径介绍与序列详情</div>
+      <div>魔药配方与材料清单</div>
+      <div>神话生物形态描述</div>
+      <div>扮演守则与非凡特性外观</div>
     </div>
+    <div class="actions">
+      <a href="/api/download/md-file" class="btn primary">⬇️ 下载 Markdown</a>
+      <a href="/print" target="_blank" class="btn">🖨️ 打印版</a>
+      <a href="/download/pdf" target="_blank" class="btn ghost">📄 PDF</a>
+    </div>
+    <a href="/" class="back">← 返回首页</a>
+  </main>
 </body>
 </html>

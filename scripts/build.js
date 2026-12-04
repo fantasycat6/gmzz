@@ -37,15 +37,7 @@ write('pages-shared/index-template.generated.mjs',
 // 3. public/ 静态页面（登录/注册/用户中心/后台/下载页）
 const basic = ['login.html', 'register.html', 'admin.html'];
 for (const file of basic) write(`public/${file}`, read(`templates/${file}`));
-const userHtml = read('templates/user.ejs').replace(/<%= username %>/g, '<span data-username></span>') + `
-<script>
-fetch('/api/user/status').then(r => r.json()).then(d => {
-  if (!d.logged_in) { location.href = '/login'; return; }
-  document.querySelectorAll('[data-username]').forEach(el => el.textContent = d.username);
-});
-</script>
-`;
-write('public/user.html', userHtml);
+write('public/user.html', read('templates/user.ejs'));
 write('public/download/md.html', read('templates/download.html'));
 
 // 4. D1 种子数据：默认管理员 + 全部途径/序列
@@ -56,7 +48,7 @@ const hash = `pbkdf2:sha256:600000$${salt}$${crypto.pbkdf2Sync(DEFAULT_ADMIN_PAS
 const data = JSON.parse(read('data/sequences.json'));
 const bg = data['背景设定'] || {};
 const backgroundValues = [q(bg['世界观']), q(bg['历史背景']), q(bg['魔药体系']), q(bg['重要组织'])].join(', ');
-const userInsert = `INSERT INTO users (username, password_hash, role, created_at) VALUES ('admin', ${q(hash)}, 'admin', datetime('now'))`;
+const userInsert = `INSERT INTO users (username, password_hash, role, theme, created_at) VALUES ('admin', ${q(hash)}, 'admin', 'mystic', datetime('now'))`;
 const backgroundInsert = `INSERT INTO backgrounds (world_view, history, potion_system, organizations) VALUES (${backgroundValues})`;
 
 // 手动全量重置用：先清空再写入
@@ -69,7 +61,7 @@ const sql = [
 
 // Pages 首次请求自动初始化用：每条都是单条语句，且可重复执行不覆盖已有数据
 const seedStatements = [
-  `INSERT OR IGNORE INTO users (username, password_hash, role, created_at) VALUES ('admin', ${q(hash)}, 'admin', datetime('now'))`,
+  `INSERT OR IGNORE INTO users (username, password_hash, role, theme, created_at) VALUES ('admin', ${q(hash)}, 'admin', 'mystic', datetime('now'))`,
   `INSERT INTO backgrounds (world_view, history, potion_system, organizations) SELECT ${backgroundValues} WHERE NOT EXISTS (SELECT 1 FROM backgrounds)`
 ];
 

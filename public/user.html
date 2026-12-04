@@ -1,31 +1,82 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>用户中心</title>
+<html lang="zh-CN" data-theme="mystic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户中心 · 诡秘之主</title>
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/theme.js"></script>
 <style>
-body{font-family:Microsoft YaHei;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff}
-.header{background:#0f3460;padding:20px;display:flex;justify-content:space-between;align-items:center}
-.header h1{color:#4facfe}
-.container{max-width:800px;margin:50px auto;padding:20px}
-.card{background:rgba(255,255,255,0.05);padding:30px;border-radius:12px;margin:20px 0;border:1px solid rgba(79,172,254,0.3)}
-h2{color:#4facfe;margin-bottom:20px}
-input{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #333;background:#0f3460;color:#fff}
-.btn{padding:12px 24px;background:#4facfe;border:none;border-radius:8px;color:#1a1a2e;font-weight:bold;cursor:pointer}
-a{color:#4facfe;text-decoration:none}
-</style></head>
+  .wrap { max-width: 880px; margin: 0 auto; padding: 40px 24px; }
+  .page-head { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .page-head .mark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 15px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: var(--accent-ink); font-size: 1.5rem; }
+  .page-head h1 { font-size: 1.8rem; }
+  .page-head p { color: var(--text-3); font-size: .9rem; }
+  .panel { padding: 28px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--border); box-shadow: 0 12px 34px var(--shadow); margin-bottom: 20px; }
+  .panel h2 { font-size: 1.2rem; color: var(--accent); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .profile { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .profile .avatar { width: 62px; height: 62px; font-size: 1.7rem; }
+  .profile .info b { font-size: 1.15rem; }
+  .profile .info p { color: var(--text-2); font-size: .88rem; margin-top: 3px; }
+  .theme-hint { color: var(--text-3); font-size: .86rem; margin-top: 12px; }
+</style>
+</head>
 <body>
-<div class="header"><h1>用户中心</h1><div><span>欢迎, <span data-username></span></span> | <a href="/">返回首页</a> | <a href="/api/logout">退出</a></div></div>
-<div class="container">
-<div class="card"><h2>个人信息</h2><p>用户名: <span data-username></span></p><p>角色: 普通用户</p></div>
-<div class="card"><h2>修改密码</h2>
-<form method="POST" action="/api/user/change-password">
-<input type="password" name="current_password" placeholder="当前密码" required>
-<input type="password" name="new_password" placeholder="新密码(至少6字符)" required minlength="6">
-<input type="password" name="confirm_password" placeholder="确认新密码" required>
-<button type="submit" class="btn">修改密码</button>
-</form></div>
-</div></body></html>
+<header class="topbar">
+  <a href="/" class="brand"><span class="mark">✦</span><span>诡秘之主</span></a>
+  <nav class="topnav"><a href="/">首页</a><a href="/download/md" target="_blank">下载</a><a href="/print" target="_blank">打印</a></nav>
+  <div class="spacer"></div>
+  <div class="user-menu">
+    <button><span class="avatar" data-initial></span><span data-username></span> ▾</button>
+    <div class="dropdown">
+      <a href="/user">👤 用户中心</a>
+      <div class="sep"></div>
+      <a href="/api/logout">🚪 退出登录</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="page-head">
+    <div class="mark">👤</div>
+    <div><h1>用户中心</h1><p>管理你的账号与偏好设置</p></div>
+  </div>
+
+  <section class="panel">
+    <h2>🧾 个人信息</h2>
+    <div class="profile">
+      <span class="avatar" data-initial></span>
+      <div class="info"><b data-username></b><p>角色：普通用户 · 已登录</p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>🎨 主题偏好</h2>
+    <p class="theme-hint">点击页面右下角的 🎨 按钮选择主题。你的选择会自动保存到账号，下次登录自动应用。</p>
+  </section>
+
+  <section class="panel">
+    <h2>🔐 修改密码</h2>
+    <form method="POST" action="/api/user/change-password">
+      <div class="field"><label>当前密码</label><input type="password" name="current_password" placeholder="请输入当前密码" required></div>
+      <div class="field"><label>新密码</label><input type="password" name="new_password" placeholder="至少 6 个字符" required minlength="6"></div>
+      <div class="field"><label>确认新密码</label><input type="password" name="confirm_password" placeholder="再次输入新密码" required></div>
+      <button type="submit" class="btn primary">修改密码</button>
+    </form>
+  </section>
+</div>
+
 <script>
-fetch('/api/user/status').then(r => r.json()).then(d => {
-  if (!d.logged_in) { location.href = '/login'; return; }
-  document.querySelectorAll('[data-username]').forEach(el => el.textContent = d.username);
-});
+  var dd = document.querySelector('.user-menu .dropdown');
+  document.querySelector('.user-menu > button').addEventListener('click', function (e) { e.stopPropagation(); dd.classList.toggle('show'); });
+  document.addEventListener('click', function () { dd.classList.remove('show'); });
+
+  // Node 版与 Pages 版通用：用户名由接口填充
+  fetch('/api/user/status').then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.logged_in) { location.href = '/login'; return; }
+    document.querySelectorAll('[data-username]').forEach(function (el) { el.textContent = d.username; });
+    document.querySelectorAll('[data-initial]').forEach(function (el) { el.textContent = (d.username || '?').charAt(0).toUpperCase(); });
+  }).catch(function () {});
 </script>
+</body>
+</html>

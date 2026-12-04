@@ -1,19 +1,32 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>登录</title>
+<html lang="zh-CN" data-theme="mystic">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 诡秘之主</title>
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/theme.js"></script>
 <style>
-body{font-family:Microsoft YaHei;background:linear-gradient(135deg,#1a1a2e,#16213e);min-height:100vh;display:flex;align-items:center;justify-content:center;color:#fff}
-.box{background:rgba(255,255,255,0.1);padding:40px;border-radius:20px;width:350px;text-align:center;border:1px solid #4facfe}
-h1{color:#4facfe;margin-bottom:30px}
-input{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #333;background:#0f3460;color:#fff}
-.btn{width:100%;padding:12px;background:#4facfe;border:none;border-radius:8px;color:#1a1a2e;font-weight:bold;cursor:pointer}
-a{color:#4facfe;text-decoration:none}
-</style></head>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  .auth { width: 100%; max-width: 420px; padding: 38px; border-radius: 22px; background: var(--glass); border: 1px solid var(--border); box-shadow: 0 24px 60px var(--shadow); backdrop-filter: blur(20px); animation: fade-up .5s ease; }
+  .auth .mark { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 18px; border-radius: 18px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: var(--accent-ink); font-size: 1.8rem; box-shadow: 0 10px 28px var(--accent-glow); }
+  .auth h1 { text-align: center; font-size: 1.7rem; margin-bottom: 6px; }
+  .auth .sub { text-align: center; color: var(--text-3); font-size: .88rem; margin-bottom: 28px; }
+  .auth .links { display: flex; justify-content: space-between; margin-top: 20px; font-size: .9rem; }
+  .auth .btn { margin-top: 8px; }
+</style>
+</head>
 <body>
-<div class="box"><h1>登录</h1>
-<form method="POST" action="/api/login">
-<input type="text" name="username" placeholder="用户名" required>
-<input type="password" name="password" placeholder="密码" required>
-<button type="submit" class="btn">登录</button>
-</form>
-<p style="margin-top:20px"><a href="/register">注册账号</a> | <a href="/">返回首页</a></p>
-</div></body></html>
+  <main class="auth">
+    <div class="mark">✦</div>
+    <h1>欢迎回来</h1>
+    <p class="sub">登录以使用下载、打印与备份功能</p>
+    <form method="POST" action="/api/login">
+      <div class="field"><label>用户名</label><input type="text" name="username" placeholder="请输入用户名" required autocomplete="username"></div>
+      <div class="field"><label>密码</label><input type="password" name="password" placeholder="请输入密码" required autocomplete="current-password"></div>
+      <button type="submit" class="btn primary block">登录</button>
+    </form>
+    <div class="links"><a href="/register">还没有账号？注册</a><a href="/">← 返回首页</a></div>
+  </main>
+</body>
+</html>

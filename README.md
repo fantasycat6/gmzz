@@ -4,7 +4,9 @@
 
 ## 功能
 
-- 途径与序列浏览、序列详情展开、世界背景展示
+- 途径与序列浏览、序列详情展开、世界背景展示（卡片网格 + 按需展开 + 搜索）
+- **5 套精美主题**：秘典夜曲（默认 / 暗色）、羊皮卷（浅色）、深渊墨绿、绯红之月、极光冰川；右下角 🎨 一键切换
+  - 登录用户的主题偏好保存在数据库；游客通过 Cookie + localStorage 记忆
 - 注册 / 登录 / 用户中心改密
 - Markdown 下载与服务端导出
 - 打印页与 PDF 导出
@@ -20,6 +22,7 @@
 | `pages-shared/` | Pages 专用 ESM 模块（含构建期预编译的首页模板与初始化 SQL） |
 | `templates/` | 页面模板源文件（Node 版由 EJS 渲染，Pages 版在构建期预编译） |
 | `public/` | Pages 静态页面（`npm run build` 生成） |
+| `public/assets/` | 共享前端资源：`theme.css`（5 套主题变量 + 通用组件）、`theme.js`（主题切换器） |
 | `data/` | 内容源 `sequences.json`、本地 SQLite 数据库与备份 |
 | `d1/` | D1 建表脚本与种子数据 |
 | `scripts/` | 构建、模板同步与启动脚本 |
@@ -40,6 +43,20 @@ npm start
 访问 <http://127.0.0.1:5000>。端口可用 `PORT=5001 npm start` 修改；Windows 也可运行 `scripts/start.bat`。
 
 默认管理员：`admin` / `123456kl;'`。**启动后请立即修改密码**。
+
+## 主题系统
+
+所有页面共用一套主题变量（`public/assets/theme.css`），通过 `<html data-theme>` 切换：
+
+| 主题 ID | 名称 | 风格 |
+| --- | --- | --- |
+| `mystic` | 秘典夜曲 | 深蓝紫 · 青金（默认） |
+| `parchment` | 羊皮卷 | 暖米色 · 古铜金（浅色） |
+| `abyss` | 深渊墨绿 | 墨绿色 · 翡翠 |
+| `crimson` | 绯红之月 | 暗红色 · 玫瑰金 |
+| `aurora` | 极光冰川 | 冷灰白 · 冰蓝（浅色） |
+
+页面右下角的 🎨 按钮打开切换面板。游客的选择存于 Cookie + localStorage；登录后额外同步到 `users.theme` 字段，下次登录自动应用。主题接口见 [`docs/API.md`](docs/API.md)。
 
 ## Cloudflare Pages + D1
 

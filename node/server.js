@@ -12,7 +12,7 @@ const store = require('./db');
 const {
   ROOT, BACKUP_DIR, EXPORT_DIR, db, loadData, exportData, importFromJson,
   hashPassword, checkPassword, seedUsers, ensureSeedData, nowString,
-  findUserById, findUserByName, setUserPassword
+  findUserById, findUserByName, setUserPassword, getUserTheme, setUserTheme
 } = store;
 const auth = require('./auth');
 const { generateMarkdown, generatePrintHtml, renderPrintPage } = require('./data');
@@ -25,6 +25,7 @@ app.disable('x-powered-by');
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json({ limit: '20mb' }));
 app.use('/static', express.static(path.join(ROOT, 'public')));
+app.use('/assets', express.static(path.join(ROOT, 'public', 'assets')));
 app.set('view engine', 'ejs');
 app.set('views', path.join(ROOT, 'templates'));
 
@@ -97,11 +98,26 @@ function changePasswordHandler(req, res) {
 app.post('/user/change-password', auth.requireLogin, changePasswordHandler);
 app.post('/api/user/change-password', auth.requireLogin, changePasswordHandler);
 
+const VALID_THEMES = ['mystic', 'parchment', 'abyss', 'crimson', 'aurora'];
+
 app.get('/api/user/status', (req, res) => {
   const session = auth.getSession(req);
   res.json(session
-    ? { logged_in: true, username: session.username, role: session.role }
+    ? { logged_in: true, username: session.username, role: session.role, theme: getUserTheme(session.user_id) }
     : { logged_in: false });
+});
+
+// 主题偏好：登录用户存数据库；游客仅用 Cookie（theme.js 已写入），这里返回默认
+app.get('/api/theme', (req, res) => {
+  const session = auth.getSession(req);
+  res.json({ theme: session ? getUserTheme(session.user_id) : 'mystic' });
+});
+
+app.post('/api/theme', auth.requireLogin, (req, res) => {
+  const theme = req.body?.theme;
+  if (!VALID_THEMES.includes(theme)) return res.status(400).json({ success: false, message: '无效的主题' });
+  setUserTheme(req.session.user_id, theme);
+  res.json({ success: true, theme });
 });
 
 // ---------------- 首页与导出 ----------------

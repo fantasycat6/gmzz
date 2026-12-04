@@ -73,8 +73,23 @@ async function route(request, env) {
   if (pathname === '/api/user/status') {
     const user = await currentUser(request, env);
     return json(user
-      ? { logged_in: true, username: user.username, role: user.role }
+      ? { logged_in: true, username: user.username, role: user.role, theme: user.theme }
       : { logged_in: false });
+  }
+
+  const VALID_THEMES = ['mystic', 'parchment', 'abyss', 'crimson', 'aurora'];
+  if (pathname === '/api/theme' && method === 'GET') {
+    const user = await currentUser(request, env);
+    return json({ theme: user ? user.theme : 'mystic' });
+  }
+
+  if (pathname === '/api/theme' && method === 'POST') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ success: false, message: '未登录' }, 401);
+    const d = await bodyOf(request);
+    if (!VALID_THEMES.includes(d.theme)) return json({ success: false, message: '无效的主题' }, 400);
+    await env.DB.prepare('UPDATE users SET theme = ? WHERE id = ?').bind(d.theme, user.id).run();
+    return json({ success: true, theme: d.theme });
   }
 
   if (pathname === '/api/user/change-password' && method === 'POST') {

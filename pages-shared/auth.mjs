@@ -88,9 +88,9 @@ export async function currentUser(request, env) {
   const token = parseCookies(request.headers.get('Cookie') || '')[SESSION_COOKIE];
   const payload = await verifySessionToken(token, env.SESSION_SECRET || 'gmzz_secret_key_2024');
   if (!payload?.user_id) return null;
-  const user = await env.DB.prepare('SELECT id, username, role FROM users WHERE id = ?').bind(payload.user_id).first();
+  const user = await env.DB.prepare('SELECT id, username, role, theme FROM users WHERE id = ?').bind(payload.user_id).first();
   if (!user || user.role !== payload.role) return null;
-  return { ...user, user_id: user.id };
+  return { ...user, user_id: user.id, theme: user.theme || 'mystic' };
 }
 
 export function htmlEscape(value) {

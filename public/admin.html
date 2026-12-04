@@ -1,484 +1,391 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN" data-theme="mystic">
 <head>
-    <meta charset="UTF-8">
-    <title>管理员后台 - 诡秘之主</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: #fff; }
-        .header { background: linear-gradient(135deg, #0f3460, #16213e); padding: 20px; border-bottom: 2px solid #4facfe; }
-        .header h1 { color: #4facfe; font-size: 24px; }
-        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-        .nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
-        .nav-btn { padding: 12px 24px; background: #0f3460; border: 1px solid #4facfe; border-radius: 8px; color: #4facfe; cursor: pointer; transition: all 0.3s; }
-        .nav-btn:hover, .nav-btn.active { background: #4facfe; color: #1a1a2e; }
-        .section { display: none; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; margin-top: 20px; }
-        .section.show { display: block; }
-        .card { background: rgba(0,0,0,0.3); border-radius: 8px; padding: 15px; margin: 10px 0; border: 1px solid #333; }
-        .card h3 { color: #4facfe; margin-bottom: 10px; }
-        .form-group { margin: 15px 0; }
-        .form-group label { display: block; margin-bottom: 5px; color: #aaa; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; background: #0f3460; border: 1px solid #333; border-radius: 5px; color: #fff; }
-        .btn { padding: 10px 20px; background: #4facfe; border: none; border-radius: 5px; color: #1a1a2e; cursor: pointer; font-weight: bold; }
-        .btn:hover { opacity: 0.9; }
-        .btn-danger { background: #e74c3c; }
-        .btn-success { background: #27ae60; }
-        .btn-warning { background: #f39c12; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #333; }
-        th { background: #0f3460; color: #4facfe; }
-        tr:hover { background: rgba(79,172,254,0.1); }
-        .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; }
-        .badge-success { background: #27ae60; }
-        .badge-warning { background: #f39c12; }
-        .actions { display: flex; gap: 5px; }
-        .actions button { padding: 5px 10px; font-size: 12px; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
-        .stat-card { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #333; }
-        .stat-card .num { font-size: 36px; color: #4facfe; font-weight: bold; }
-        .stat-card .label { color: #aaa; margin-top: 5px; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; }
-        .modal.show { display: flex; align-items: center; justify-content: center; }
-        .modal-content { background: #1a1a2e; border-radius: 12px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; border: 1px solid #4facfe; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .modal-header h2 { color: #4facfe; }
-        .close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
-        .backup-list { max-height: 300px; overflow-y: auto; }
-        .backup-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(0,0,0,0.3); margin: 5px 0; border-radius: 5px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 · 诡秘之主</title>
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/theme.js"></script>
+<style>
+  body { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 244px; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; padding: 22px 16px;
+    background: var(--glass); border-right: 1px solid var(--border); backdrop-filter: blur(20px);
+  }
+  .sidebar .brand { padding: 4px 10px 22px; font-size: 1.15rem; }
+  .nav { display: flex; flex-direction: column; gap: 5px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 14px; border-radius: 11px;
+    background: transparent; border: 1px solid transparent; color: var(--text-2); cursor: pointer;
+    font: inherit; font-size: .94rem; text-align: left; transition: all .16s;
+  }
+  .nav-btn:hover { background: var(--surface); color: var(--text); }
+  .nav-btn.active { background: linear-gradient(135deg, var(--accent-glow), transparent); color: var(--accent); border-color: var(--border); font-weight: 700; }
+  .nav-btn .ico { width: 22px; text-align: center; }
+  .sidebar .foot { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line); font-size: .8rem; color: var(--text-3); }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { position: sticky; top: 0; z-index: 40; }
+  .topbar h1 { font-size: 1.1rem; font-weight: 700; }
+  .content { padding: 28px 32px 60px; max-width: 1200px; width: 100%; }
+
+  .section { display: none; animation: fade-up .3s ease; }
+  .section.show { display: block; }
+  .section > h2 { font-size: 1.5rem; margin-bottom: 6px; }
+  .section > .lead { color: var(--text-3); font-size: .9rem; margin-bottom: 24px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+  .stat { padding: 22px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--border); box-shadow: 0 10px 28px var(--shadow); display: flex; align-items: center; gap: 16px; }
+  .stat .ic { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; font-size: 1.4rem; background: var(--surface-2); }
+  .stat .num { font-size: 1.9rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .stat .lbl { color: var(--text-2); font-size: .84rem; margin-top: 4px; }
+
+  .panel { padding: 22px; border-radius: var(--radius); background: var(--glass); border: 1px solid var(--border); box-shadow: 0 10px 28px var(--shadow); margin-top: 20px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .panel-head h3 { font-size: 1.1rem; }
+
+  .actions { display: flex; gap: 6px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+  .form-grid .full { grid-column: 1 / -1; }
+
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100; backdrop-filter: blur(4px); }
+  .modal.show { display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal-content { background: var(--glass); border: 1px solid var(--border); border-radius: 18px; padding: 28px; max-width: 620px; width: 100%; max-height: 86vh; overflow-y: auto; box-shadow: 0 24px 60px var(--shadow); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-header h2 { font-size: 1.3rem; color: var(--accent); }
+  .close { background: none; border: none; color: var(--text-2); font-size: 26px; cursor: pointer; line-height: 1; }
+  .close:hover { color: var(--danger); }
+
+  .backup-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); margin: 8px 0; border-radius: 11px; flex-wrap: wrap; }
+  .backup-item .name { font-size: .9rem; }
+  .backup-item .size { color: var(--text-3); font-size: .8rem; }
+
+  .toast-msg { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 200; background: var(--glass); border: 1px solid var(--accent); padding: 12px 24px; border-radius: 999px; box-shadow: 0 12px 30px var(--shadow); backdrop-filter: blur(16px); display: none; }
+  .toast-msg.show { display: block; animation: pop .2s ease; }
+
+  @media (max-width: 860px) {
+    .sidebar { width: 72px; padding: 18px 10px; }
+    .sidebar .brand span:last-child, .nav-btn span.txt, .sidebar .foot { display: none; }
+    .nav-btn { justify-content: center; }
+    .content { padding: 22px 16px 50px; }
+  }
+</style>
 </head>
 <body>
-    <div class="header">
-        <h1>🔮 管理员后台 - 诡秘之主</h1>
+<aside class="sidebar">
+  <a href="/" class="brand"><span class="mark">✦</span><span>诡秘之主</span></a>
+  <nav class="nav">
+    <button class="nav-btn active" data-section="dashboard"><span class="ico">📊</span><span class="txt">数据概览</span></button>
+    <button class="nav-btn" data-section="pathways"><span class="ico">🛤️</span><span class="txt">途径管理</span></button>
+    <button class="nav-btn" data-section="sequences"><span class="ico">📋</span><span class="txt">序列管理</span></button>
+    <button class="nav-btn" data-section="backup"><span class="ico">💾</span><span class="txt">备份与恢复</span></button>
+    <button class="nav-btn" data-section="password"><span class="ico">🔐</span><span class="txt">修改密码</span></button>
+  </nav>
+  <div class="foot"><a href="/">← 返回网站</a><br><a href="/api/logout">退出登录</a></div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <h1>⚙️ 管理后台</h1>
+    <div class="spacer"></div>
+    <span class="badge accent">管理员</span>
+  </header>
+  <div class="content">
+    <div id="password" class="section">
+      <h2>🔐 修改密码</h2><p class="lead">更新管理员账号的登录密码</p>
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field"><label>新密码</label><input type="password" id="admin-new-password" placeholder="至少 6 个字符"></div>
+          <div class="field"><label>确认新密码</label><input type="password" id="admin-confirm-password" placeholder="再次输入新密码"></div>
+        </div>
+        <button class="btn primary" onclick="changeAdminPassword()">修改密码</button>
+      </div>
     </div>
-    <div class="container">
-        <div class="nav">
-            <button class="nav-btn" onclick="location.href='/'">🏠 网站首页</button>
-            <button class="nav-btn active" onclick="showSection('dashboard')">📊 数据概览</button>
-            <button class="nav-btn" onclick="showSection('pathways')">🛤️ 途径管理</button>
-            <button class="nav-btn" onclick="showSection('sequences')">📋 序列管理</button>
-            <button class="nav-btn" onclick="showSection('backup')">💾 备份与恢复</button>
-            <button class="nav-btn" onclick="showSection('password')">🔐 修改密码</button>
-        </div>
-        
-        <!-- 修改密码 -->
-        <div id="password" class="section">
-            <h2>🔐 修改密码</h2>
-            <div class="card">
-                <div class="form-group">
-                    <label>新密码</label>
-                    <input type="password" id="admin-new-password" placeholder="至少6个字符">
-                </div>
-                <div class="form-group">
-                    <label>确认新密码</label>
-                    <input type="password" id="admin-confirm-password" placeholder="确认新密码">
-                </div>
-                <button class="btn" onclick="changeAdminPassword()">修改密码</button>
-            </div>
-        </div>
-        
-        <!-- 数据概览 -->
-        <div id="dashboard" class="section show">
-            <h2>📊 数据概览</h2>
-            <div class="stats" id="stats"></div>
-        </div>
-        
-        <!-- 途径管理 -->
-        <div id="pathways" class="section">
-            <h2>🛤️ 途径管理</h2>
-            <button class="btn btn-success" onclick="openPathwayModal()">➕ 添加途径</button>
-            <div id="pathway-list"></div>
-        </div>
-        
-        <!-- 序列管理 -->
-        <div id="sequences" class="section">
-            <h2>📋 序列管理</h2>
-            <div class="form-group">
-                <label>选择途径:</label>
-                <select id="seq-pathway-select" onchange="loadSequences()"></select>
-            </div>
-            <button class="btn btn-success" onclick="openSequenceModal()">➕ 添加序列</button>
-            <div id="sequence-list"></div>
-        </div>
-        
-        <!-- 备份与恢复 -->
-        <div id="backup" class="section">
-            <h2>💾 备份与恢复</h2>
-            <div style="display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap;">
-                <button class="btn btn-success" onclick="createBackup()">📦 创建备份</button>
-                <label class="btn btn-warning">
-                    📂 从文件恢复 <input type="file" id="restore-file" style="display:none" onchange="restoreBackup(this)">
-                </label>
-            </div>
-            <h3>备份历史</h3>
-            <div class="backup-list" id="backup-list"></div>
-        </div>
+
+    <div id="dashboard" class="section show">
+      <h2>📊 数据概览</h2><p class="lead">内容与数据健康状况一览</p>
+      <div class="stats" id="stats"></div>
     </div>
-    
-    <!-- 途径编辑弹窗 -->
-    <div id="pathway-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="pathway-modal-title">添加途径</h2>
-                <button class="close" onclick="closePathwayModal()">×</button>
-            </div>
-            <form id="pathway-form">
-                <input type="hidden" id="pathway-id">
-                <div class="form-group">
-                    <label>途径名称</label>
-                    <input type="text" id="pathway-name" required>
-                </div>
-                <div class="form-group">
-                    <label>英文名</label>
-                    <input type="text" id="pathway-english">
-                </div>
-                <div class="form-group">
-                    <label>别名</label>
-                    <input type="text" id="pathway-alias">
-                </div>
-                <div class="form-group">
-                    <label>象征物</label>
-                    <input type="text" id="pathway-symbol">
-                </div>
-                <div class="form-group">
-                    <label>特点</label>
-                    <textarea id="pathway-feature" rows="3"></textarea>
-                </div>
-                <div class="form-group">
-                    <label>神话生物形态</label>
-                    <textarea id="pathway-myth" rows="2"></textarea>
-                </div>
-                <div class="form-group">
-                    <label>颜色</label>
-                    <input type="text" id="pathway-color" value="#4facfe">
-                </div>
-                <button type="submit" class="btn">保存</button>
-            </form>
-        </div>
+
+    <div id="pathways" class="section">
+      <h2>🛤️ 途径管理</h2><p class="lead">新增、编辑或删除途径及其序列</p>
+      <div class="panel">
+        <div class="panel-head"><h3>全部途径</h3><button class="btn ok" onclick="openPathwayModal()">➕ 添加途径</button></div>
+        <div class="table-wrap"><div id="pathway-list"></div></div>
+      </div>
     </div>
-    
-    <!-- 序列编辑弹窗 -->
-    <div id="sequence-modal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="sequence-modal-title">添加序列</h2>
-                <button class="close" onclick="closeSequenceModal()">×</button>
-            </div>
-            <form id="sequence-form">
-                <input type="hidden" id="sequence-id">
-                <div class="form-group">
-                    <label>序列号 (0-9)</label>
-                    <input type="number" id="sequence-num" min="0" max="9" required>
-                </div>
-                <div class="form-group">
-                    <label>序列名称</label>
-                    <input type="text" id="sequence-name" required>
-                </div>
-                <div class="form-group">
-                    <label>能力</label>
-                    <textarea id="sequence-ability" rows="4"></textarea>
-                </div>
-                <div class="form-group">
-                    <label>主材料</label>
-                    <input type="text" id="sequence-main">
-                </div>
-                <div class="form-group">
-                    <label>辅助材料</label>
-                    <input type="text" id="sequence-aux">
-                </div>
-                <div class="form-group">
-                    <label>魔药外观</label>
-                    <input type="text" id="sequence-potion">
-                </div>
-                <div class="form-group">
-                    <label>晋升仪式</label>
-                    <input type="text" id="sequence-ritual">
-                </div>
-                <div class="form-group">
-                    <label>非凡特性外观</label>
-                    <input type="text" id="sequence-feature">
-                </div>
-                <button type="submit" class="btn">保存</button>
-            </form>
+
+    <div id="sequences" class="section">
+      <h2>📋 序列管理</h2><p class="lead">按途径管理序列详情</p>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="field" style="margin:0;min-width:220px"><label>选择途径</label><select id="seq-pathway-select" onchange="loadSequences()"></select></div>
+          <button class="btn ok" onclick="openSequenceModal()">➕ 添加序列</button>
         </div>
+        <div class="table-wrap"><div id="sequence-list"></div></div>
+      </div>
     </div>
-    
-    <script>
-        let currentPathwayId = null;
-        
-        function showSection(id) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('show'));
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(id).classList.add('show');
-            event.target.classList.add('active');
-            
-            if(id === 'dashboard') loadStats();
-            if(id === 'pathways') loadPathways();
-            if(id === 'sequences') loadPathwaySelect();
-            if(id === 'backup') loadBackups();
-        }
-        
-        // 数据概览
-        async function loadStats() {
-            const res = await fetch('/api/admin/stats');
-            const data = await res.json();
-            document.getElementById('stats').innerHTML = `
-                <div class="stat-card"><div class="num">${data.pathways}</div><div class="label">途径数量</div></div>
-                <div class="stat-card"><div class="num">${data.sequences}</div><div class="label">序列数量</div></div>
-                <div class="stat-card"><div class="num">${data.with_materials}</div><div class="label">有材料数据</div></div>
-                <div class="stat-card"><div class="num">${data.with_rituals}</div><div class="label">有仪式数据</div></div>
-            `;
-        }
-        
-        // 途径管理
-        async function loadPathways() {
-            const res = await fetch('/api/admin/pathways');
-            const pathways = await res.json();
-            document.getElementById('pathway-list').innerHTML = `
-                <table>
-                    <thead><tr><th>名称</th><th>英文</th><th>别名</th><th>序列数</th><th>操作</th></tr></thead>
-                    <tbody>${pathways.map(p => `
-                        <tr>
-                            <td>${p.name}</td>
-                            <td>${p.english || '-'}</td>
-                            <td>${p.alias || '-'}</td>
-                            <td>${p.sequence_count}</td>
-                            <td class="actions">
-                                <button class="btn" onclick="editPathway(${p.id})">编辑</button>
-                                <button class="btn btn-danger" onclick="deletePathway(${p.id})">删除</button>
-                            </td>
-                        </tr>
-                    `).join('')}</tbody>
-                </table>
-            `;
-        }
-        
-        function openPathwayModal(id = null) {
-            document.getElementById('pathway-modal').classList.add('show');
-            document.getElementById('pathway-modal-title').textContent = id ? '编辑途径' : '添加途径';
-            if (id) {
-                fetch('/api/admin/pathway/' + id).then(r => r.json()).then(p => {
-                    document.getElementById('pathway-id').value = p.id;
-                    document.getElementById('pathway-name').value = p.name;
-                    document.getElementById('pathway-english').value = p.english || '';
-                    document.getElementById('pathway-alias').value = p.alias || '';
-                    document.getElementById('pathway-symbol').value = p.symbol || '';
-                    document.getElementById('pathway-feature').value = p.feature || '';
-                    document.getElementById('pathway-myth').value = p.myth_form || '';
-                    document.getElementById('pathway-color').value = p.color || '#4facfe';
-                });
-            } else {
-                document.getElementById('pathway-form').reset();
-                document.getElementById('pathway-id').value = '';
-            }
-        }
-        
-        function closePathwayModal() {
-            document.getElementById('pathway-modal').classList.remove('show');
-        }
-        
-        document.getElementById('pathway-form').onsubmit = async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('pathway-id').value;
-            const data = {
-                name: document.getElementById('pathway-name').value,
-                english: document.getElementById('pathway-english').value,
-                alias: document.getElementById('pathway-alias').value,
-                symbol: document.getElementById('pathway-symbol').value,
-                feature: document.getElementById('pathway-feature').value,
-                myth_form: document.getElementById('pathway-myth').value,
-                color: document.getElementById('pathway-color').value
-            };
-            const method = id ? 'PUT' : 'POST';
-            const url = id ? '/api/admin/pathway/' + id : '/api/admin/pathways';
-            await fetch(url, { method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
-            closePathwayModal();
-            loadPathways();
-        };
-        
-        async function editPathway(id) { openPathwayModal(id); }
-        
-        async function deletePathway(id) {
-            if(confirm('确定删除此途径？所有关联的序列也会被删除！')) {
-                await fetch('/api/admin/pathway/' + id, { method: 'DELETE' });
-                loadPathways();
-            }
-        }
-        
-        // 序列管理
-        async function loadPathwaySelect() {
-            const res = await fetch('/api/admin/pathways');
-            const pathways = await res.json();
-            document.getElementById('seq-pathway-select').innerHTML = pathways.map(p => 
-                `<option value="${p.id}">${p.name}</option>`
-            ).join('');
-            loadSequences();
-        }
-        
-        async function loadSequences() {
-            const id = document.getElementById('seq-pathway-select').value;
-            currentPathwayId = id;
-            const res = await fetch('/api/admin/pathway/' + id + '/sequences');
-            const sequences = await res.json();
-            document.getElementById('sequence-list').innerHTML = `
-                <table>
-                    <thead><tr><th>序列号</th><th>名称</th><th>主材料</th><th>操作</th></tr></thead>
-                    <tbody>${sequences.sort((a,b) => b.seq_num - a.seq_num).map(s => `
-                        <tr>
-                            <td>序列${s.seq_num}</td>
-                            <td>${s.name}</td>
-                            <td>${s.main_material || '-'}</td>
-                            <td class="actions">
-                                <button class="btn" onclick="editSequence(${s.id})">编辑</button>
-                                <button class="btn btn-danger" onclick="deleteSequence(${s.id})">删除</button>
-                            </td>
-                        </tr>
-                    `).join('')}</tbody>
-                </table>
-            `;
-        }
-        
-        function openSequenceModal(id = null) {
-            document.getElementById('sequence-modal').classList.add('show');
-            document.getElementById('sequence-modal-title').textContent = id ? '编辑序列' : '添加序列';
-            if (id) {
-                fetch('/api/admin/sequence/' + id).then(r => r.json()).then(s => {
-                    document.getElementById('sequence-id').value = s.id;
-                    document.getElementById('sequence-num').value = s.seq_num;
-                    document.getElementById('sequence-name').value = s.name;
-                    document.getElementById('sequence-ability').value = s.ability || '';
-                    document.getElementById('sequence-main').value = s.main_material || '';
-                    document.getElementById('sequence-aux').value = s.aux_material || '';
-                    document.getElementById('sequence-potion').value = s.potion_look || '';
-                    document.getElementById('sequence-ritual').value = s.ritual || '';
-                    document.getElementById('sequence-feature').value = s.feature_look || '';
-                });
-            } else {
-                document.getElementById('sequence-form').reset();
-                document.getElementById('sequence-id').value = '';
-            }
-        }
-        
-        function closeSequenceModal() {
-            document.getElementById('sequence-modal').classList.remove('show');
-        }
-        
-        document.getElementById('sequence-form').onsubmit = async (e) => {
-            e.preventDefault();
-            const id = document.getElementById('sequence-id').value;
-            const data = {
-                pathway_id: currentPathwayId,
-                seq_num: parseInt(document.getElementById('sequence-num').value),
-                name: document.getElementById('sequence-name').value,
-                ability: document.getElementById('sequence-ability').value,
-                main_material: document.getElementById('sequence-main').value,
-                aux_material: document.getElementById('sequence-aux').value,
-                potion_look: document.getElementById('sequence-potion').value,
-                ritual: document.getElementById('sequence-ritual').value,
-                feature_look: document.getElementById('sequence-feature').value
-            };
-            const method = id ? 'PUT' : 'POST';
-            const url = id ? '/api/admin/sequence/' + id : '/api/admin/sequences';
-            await fetch(url, { method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
-            closeSequenceModal();
-            loadSequences();
-        };
-        
-        async function editSequence(id) { openSequenceModal(id); }
-        
-        async function deleteSequence(id) {
-            if(confirm('确定删除此序列？')) {
-                await fetch('/api/admin/sequence/' + id, { method: 'DELETE' });
-                loadSequences();
-            }
-        }
-        
-        // 备份与恢复
-        async function createBackup() {
-            const res = await fetch('/api/admin/backup', { method: 'POST' });
-            const data = await res.json();
-            alert(data.message);
-            loadBackups();
-        }
-        
-        async function loadBackups() {
-            const res = await fetch('/api/admin/backups');
-            const backups = await res.json();
-            document.getElementById('backup-list').innerHTML = backups.map(b => `
-                <div class="backup-item">
-                    <span>${b.name} (${b.size}KB)</span>
-                    <div class="actions">
-                        <button class="btn" onclick="downloadBackup('${b.name}')">下载</button>
-                        <button class="btn btn-warning" onclick="restoreFromBackup('${b.name}')">恢复</button>
-                        <button class="btn btn-danger" onclick="deleteBackupItem('${b.name}')">删除</button>
-                    </div>
-                </div>
-            `).join('') || '<p>暂无备份</p>';
-        }
-        
-        async function deleteBackupItem(name) {
-            if (!confirm('确定要删除这个备份吗？此操作不可恢复！')) return;
-            const res = await fetch('/api/admin/backup/' + encodeURIComponent(name), {method: 'DELETE'});
-            const data = await res.json();
-            alert(data.message);
-            if (data.success) loadBackups();
-        }
-        
-        async function downloadBackup(name) {
-            window.open('/api/admin/backup/download/' + name);
-        }
-        
-        async function restoreFromBackup(name) {
-            if(confirm('确定从此备份恢复？当前数据将被覆盖！')) {
-                const res = await fetch('/api/admin/backup/restore/' + name, { method: 'POST' });
-                const data = await res.json();
-                alert(data.message);
-                location.reload();
-            }
-        }
-        
-        async function restoreBackup(input) {
-            const file = input.files[0];
-            if (!file) return;
-            if(confirm('确定从此文件恢复？当前数据将被覆盖！')) {
-                const formData = new FormData();
-                formData.append('file', file);
-                const res = await fetch('/api/admin/backup/upload', { method: 'POST', body: formData });
-                const data = await res.json();
-                alert(data.message);
-                location.reload();
-            }
-        }
-        
-        
-        async function changeAdminPassword() {
-            const newPwd = document.getElementById('admin-new-password').value;
-            const confirmPwd = document.getElementById('admin-confirm-password').value;
-            
-            if (newPwd.length < 6) {
-                alert('密码至少6个字符');
-                return;
-            }
-            if (newPwd !== confirmPwd) {
-                alert('两次密码不一致');
-                return;
-            }
-            
-            const res = await fetch('/api/admin/change-password', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({new_password: newPwd, confirm_password: confirmPwd})
-            });
-            const data = await res.json();
-            alert(data.message);
-            if (data.success) {
-                document.getElementById('admin-new-password').value = '';
-                document.getElementById('admin-confirm-password').value = '';
-            }
-        }
-// 初始化
-        loadStats();
-    </script>
+
+    <div id="backup" class="section">
+      <h2>💾 备份与恢复</h2><p class="lead">导出内容快照或在需要时恢复</p>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>备份操作</h3>
+          <div class="row wrap">
+            <button class="btn ok" onclick="createBackup()">📦 创建备份</button>
+            <label class="btn warn">📂 从文件恢复<input type="file" id="restore-file" style="display:none" onchange="restoreBackup(this)"></label>
+          </div>
+        </div>
+        <h3 style="font-size:1rem;margin-bottom:10px">备份历史</h3>
+        <div id="backup-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pathway-modal" class="modal"><div class="modal-content">
+  <div class="modal-header"><h2 id="pathway-modal-title">添加途径</h2><button class="close" onclick="closePathwayModal()">×</button></div>
+  <form id="pathway-form">
+    <input type="hidden" id="pathway-id">
+    <div class="form-grid">
+      <div class="field"><label>途径名称</label><input type="text" id="pathway-name" required></div>
+      <div class="field"><label>英文名</label><input type="text" id="pathway-english"></div>
+      <div class="field"><label>别名</label><input type="text" id="pathway-alias"></div>
+      <div class="field"><label>象征物</label><input type="text" id="pathway-symbol"></div>
+      <div class="field full"><label>特点</label><textarea id="pathway-feature" rows="3"></textarea></div>
+      <div class="field full"><label>神话生物形态</label><textarea id="pathway-myth" rows="2"></textarea></div>
+      <div class="field"><label>颜色</label><input type="text" id="pathway-color" value="#4facfe"></div>
+    </div>
+    <button type="submit" class="btn primary">保存</button>
+  </form>
+</div></div>
+
+<div id="sequence-modal" class="modal"><div class="modal-content">
+  <div class="modal-header"><h2 id="sequence-modal-title">添加序列</h2><button class="close" onclick="closeSequenceModal()">×</button></div>
+  <form id="sequence-form">
+    <input type="hidden" id="sequence-id">
+    <div class="form-grid">
+      <div class="field"><label>序列号 (0-9)</label><input type="number" id="sequence-num" min="0" max="9" required></div>
+      <div class="field"><label>序列名称</label><input type="text" id="sequence-name" required></div>
+      <div class="field full"><label>能力</label><textarea id="sequence-ability" rows="3"></textarea></div>
+      <div class="field"><label>主材料</label><input type="text" id="sequence-main"></div>
+      <div class="field"><label>辅助材料</label><input type="text" id="sequence-aux"></div>
+      <div class="field"><label>魔药外观</label><input type="text" id="sequence-potion"></div>
+      <div class="field"><label>晋升仪式</label><input type="text" id="sequence-ritual"></div>
+      <div class="field full"><label>非凡特性外观</label><textarea id="sequence-feature" rows="2"></textarea></div>
+    </div>
+    <button type="submit" class="btn primary">保存</button>
+  </form>
+</div></div>
+
+<div class="toast-msg" id="msg"></div>
+
+<script>
+  let currentPathwayId = null;
+  function notify(msg) {
+    var el = document.getElementById('msg');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { showSection(btn.getAttribute('data-section')); });
+  });
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('show'); });
+    document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.remove('active'); });
+    document.getElementById(id).classList.add('show');
+    var btn = document.querySelector('.nav-btn[data-section="' + id + '"]');
+    if (btn) btn.classList.add('active');
+    if (id === 'dashboard') loadStats();
+    if (id === 'pathways') loadPathways();
+    if (id === 'sequences') loadPathwaySelect();
+    if (id === 'backup') loadBackups();
+  }
+
+  async function loadStats() {
+    const res = await fetch('/api/admin/stats');
+    const data = await res.json();
+    const items = [
+      ['🛤️', data.pathways, '途径数量'], ['📋', data.sequences, '序列数量'],
+      ['🧪', data.with_materials, '有材料数据'], ['🎭', data.with_rituals, '有仪式数据']
+    ];
+    document.getElementById('stats').innerHTML = items.map(function (i) {
+      return '<div class="stat"><div class="ic">' + i[0] + '</div><div><div class="num">' + i[1] + '</div><div class="lbl">' + i[2] + '</div></div></div>';
+    }).join('');
+  }
+
+  async function loadPathways() {
+    const pathways = await (await fetch('/api/admin/pathways')).json();
+    document.getElementById('pathway-list').innerHTML = `
+      <table><thead><tr><th>名称</th><th>英文</th><th>别名</th><th>序列数</th><th>操作</th></tr></thead>
+      <tbody>${pathways.map(p => `<tr>
+        <td><b>${p.name}</b></td><td>${p.english || '-'}</td><td>${p.alias || '-'}</td>
+        <td><span class="badge accent">${p.sequence_count}</span></td>
+        <td><div class="actions"><button class="btn sm" onclick="editPathway(${p.id})">编辑</button><button class="btn sm danger" onclick="deletePathway(${p.id})">删除</button></div></td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+
+  function openPathwayModal(id = null) {
+    document.getElementById('pathway-modal').classList.add('show');
+    document.getElementById('pathway-modal-title').textContent = id ? '编辑途径' : '添加途径';
+    if (id) {
+      fetch('/api/admin/pathway/' + id).then(r => r.json()).then(p => {
+        document.getElementById('pathway-id').value = p.id;
+        document.getElementById('pathway-name').value = p.name;
+        document.getElementById('pathway-english').value = p.english || '';
+        document.getElementById('pathway-alias').value = p.alias || '';
+        document.getElementById('pathway-symbol').value = p.symbol || '';
+        document.getElementById('pathway-feature').value = p.feature || '';
+        document.getElementById('pathway-myth').value = p.myth_form || '';
+        document.getElementById('pathway-color').value = p.color || '#4facfe';
+      });
+    } else {
+      document.getElementById('pathway-form').reset();
+      document.getElementById('pathway-id').value = '';
+    }
+  }
+  function closePathwayModal() { document.getElementById('pathway-modal').classList.remove('show'); }
+  document.getElementById('pathway-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('pathway-id').value;
+    const data = {
+      name: document.getElementById('pathway-name').value,
+      english: document.getElementById('pathway-english').value,
+      alias: document.getElementById('pathway-alias').value,
+      symbol: document.getElementById('pathway-symbol').value,
+      feature: document.getElementById('pathway-feature').value,
+      myth_form: document.getElementById('pathway-myth').value,
+      color: document.getElementById('pathway-color').value
+    };
+    await fetch(id ? '/api/admin/pathway/' + id : '/api/admin/pathways', {
+      method: id ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+    });
+    closePathwayModal(); loadPathways(); notify('已保存');
+  };
+  async function editPathway(id) { openPathwayModal(id); }
+  async function deletePathway(id) {
+    if (confirm('确定删除此途径？所有关联序列也会被删除！')) {
+      await fetch('/api/admin/pathway/' + id, { method: 'DELETE' });
+      loadPathways(); notify('已删除');
+    }
+  }
+
+  async function loadPathwaySelect() {
+    const pathways = await (await fetch('/api/admin/pathways')).json();
+    document.getElementById('seq-pathway-select').innerHTML = pathways.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    loadSequences();
+  }
+  async function loadSequences() {
+    const id = document.getElementById('seq-pathway-select').value;
+    currentPathwayId = id;
+    const sequences = await (await fetch('/api/admin/pathway/' + id + '/sequences')).json();
+    document.getElementById('sequence-list').innerHTML = `
+      <table><thead><tr><th>序列号</th><th>名称</th><th>主材料</th><th>操作</th></tr></thead>
+      <tbody>${sequences.sort((a,b) => b.seq_num - a.seq_num).map(s => `<tr>
+        <td><span class="badge">序列${s.seq_num}</span></td><td><b>${s.name}</b></td><td>${s.main_material || '-'}</td>
+        <td><div class="actions"><button class="btn sm" onclick="editSequence(${s.id})">编辑</button><button class="btn sm danger" onclick="deleteSequence(${s.id})">删除</button></div></td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+  function openSequenceModal(id = null) {
+    document.getElementById('sequence-modal').classList.add('show');
+    document.getElementById('sequence-modal-title').textContent = id ? '编辑序列' : '添加序列';
+    if (id) {
+      fetch('/api/admin/sequence/' + id).then(r => r.json()).then(s => {
+        document.getElementById('sequence-id').value = s.id;
+        document.getElementById('sequence-num').value = s.seq_num;
+        document.getElementById('sequence-name').value = s.name;
+        document.getElementById('sequence-ability').value = s.ability || '';
+        document.getElementById('sequence-main').value = s.main_material || '';
+        document.getElementById('sequence-aux').value = s.aux_material || '';
+        document.getElementById('sequence-potion').value = s.potion_look || '';
+        document.getElementById('sequence-ritual').value = s.ritual || '';
+        document.getElementById('sequence-feature').value = s.feature_look || '';
+      });
+    } else {
+      document.getElementById('sequence-form').reset();
+      document.getElementById('sequence-id').value = '';
+    }
+  }
+  function closeSequenceModal() { document.getElementById('sequence-modal').classList.remove('show'); }
+  document.getElementById('sequence-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('sequence-id').value;
+    const data = {
+      pathway_id: currentPathwayId,
+      seq_num: parseInt(document.getElementById('sequence-num').value),
+      name: document.getElementById('sequence-name').value,
+      ability: document.getElementById('sequence-ability').value,
+      main_material: document.getElementById('sequence-main').value,
+      aux_material: document.getElementById('sequence-aux').value,
+      potion_look: document.getElementById('sequence-potion').value,
+      ritual: document.getElementById('sequence-ritual').value,
+      feature_look: document.getElementById('sequence-feature').value
+    };
+    await fetch(id ? '/api/admin/sequence/' + id : '/api/admin/sequences', {
+      method: id ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+    });
+    closeSequenceModal(); loadSequences(); notify('已保存');
+  };
+  async function editSequence(id) { openSequenceModal(id); }
+  async function deleteSequence(id) {
+    if (confirm('确定删除此序列？')) { await fetch('/api/admin/sequence/' + id, { method: 'DELETE' }); loadSequences(); }
+  }
+
+  async function createBackup() {
+    const data = await (await fetch('/api/admin/backup', { method: 'POST' })).json();
+    notify(data.message); loadBackups();
+  }
+  async function loadBackups() {
+    const backups = await (await fetch('/api/admin/backups')).json();
+    document.getElementById('backup-list').innerHTML = backups.map(b => `
+      <div class="backup-item"><div><div class="name">📦 ${b.name}</div><div class="size">${b.size}KB · ${b.time}</div></div>
+        <div class="spacer"></div><div class="actions">
+          <button class="btn sm" onclick="downloadBackup('${b.name}')">下载</button>
+          <button class="btn sm warn" onclick="restoreFromBackup('${b.name}')">恢复</button>
+          <button class="btn sm danger" onclick="deleteBackupItem('${b.name}')">删除</button>
+        </div></div>`).join('') || '<p class="muted">暂无备份</p>';
+  }
+  async function deleteBackupItem(name) {
+    if (!confirm('确定删除这个备份？此操作不可恢复！')) return;
+    const data = await (await fetch('/api/admin/backup/' + encodeURIComponent(name), {method: 'DELETE'})).json();
+    notify(data.message); if (data.success) loadBackups();
+  }
+  async function downloadBackup(name) { window.open('/api/admin/backup/download/' + name); }
+  async function restoreFromBackup(name) {
+    if (confirm('确定从此备份恢复？当前数据将被覆盖！')) {
+      const data = await (await fetch('/api/admin/backup/restore/' + name, { method: 'POST' })).json();
+      notify(data.message); setTimeout(function () { location.reload(); }, 800);
+    }
+  }
+  async function restoreBackup(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (confirm('确定从此文件恢复？当前数据将被覆盖！')) {
+      const formData = new FormData(); formData.append('file', file);
+      const data = await (await fetch('/api/admin/backup/upload', { method: 'POST', body: formData })).json();
+      notify(data.message); setTimeout(function () { location.reload(); }, 800);
+    }
+  }
+
+  async function changeAdminPassword() {
+    const newPwd = document.getElementById('admin-new-password').value;
+    const confirmPwd = document.getElementById('admin-confirm-password').value;
+    if (newPwd.length < 6) { notify('密码至少6个字符'); return; }
+    if (newPwd !== confirmPwd) { notify('两次密码不一致'); return; }
+    const data = await (await fetch('/api/admin/change-password', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({new_password: newPwd, confirm_password: confirmPwd})
+    })).json();
+    notify(data.message);
+    if (data.success) {
+      document.getElementById('admin-new-password').value = '';
+      document.getElementById('admin-confirm-password').value = '';
+    }
+  }
+
+  loadStats();
+</script>
 </body>
 </html>

@@ -11,6 +11,14 @@ export async function ensureInitialized(env) {
   // 建表语句均为 CREATE TABLE IF NOT EXISTS，可安全重复执行
   await db.batch(SCHEMA_STATEMENTS.map(sql => db.prepare(sql)));
 
+  // 旧库迁移：users 表缺少 theme 列时补上（CREATE IF NOT EXISTS 不会改已有表）
+  try {
+    const cols = (await db.prepare('PRAGMA table_info(users)').all()).results || [];
+    if (cols.length && !cols.some(c => c.name === 'theme')) {
+      await db.prepare("ALTER TABLE users ADD COLUMN theme TEXT DEFAULT 'mystic'").run();
+    }
+  } catch {}
+
   const marker = await db.prepare("SELECT 1 FROM gmzz_meta WHERE key = 'seeded'").first();
   if (!marker) {
     const count = await db.prepare('SELECT COUNT(*) c FROM pathways').first();
