@@ -1,0 +1,12 @@
+# Cloudflare Pages 配置（Node 本地开发不依赖此文件）
+name = "gmzz"
+compatibility_date = "2026-12-04"
+pages_build_output_dir = "public"
+
+[vars]
+SESSION_SECRET = "CHANGE_ME_BEFORE_DEPLOY"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gmzz"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

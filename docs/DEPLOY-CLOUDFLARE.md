@@ -1,0 +1,110 @@
+# Cloudflare Pages + D1 部署指南
+
+本仓库已包含 Pages Functions、D1 结构、种子数据以及静态构建脚本，可直接在 Cloudflare Pages 上运行，无需运行 Node 服务。
+
+## 1. 准备
+
+```bash
+npm install
+npx wrangler login
+```
+
+确认 `wrangler.toml`：
+
+```toml
+name = "gmzz"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-04"
+
+[vars]
+SESSION_SECRET = "CHANGE_ME_BEFORE_DEPLOY"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gmzz"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+```
+
+- 将 `SESSION_SECRET` 改为随机字符串；生产环境建议在 Pages 项目设置中配置为环境变量。
+- 将 `database_id` 换成第 2 步创建数据库时返回的值。
+
+## 2. 创建并初始化 D1
+
+```bash
+npx wrangler d1 create gmzz
+```
+
+把返回的 `database_id` 填入 `wrangler.toml`（Pages 控制台绑定数据库时也需要它）。
+
+如需修改默认管理员密码，先设置环境变量再生成种子：
+
+```bash
+# macOS / Linux
+SEED_ADMIN_PASSWORD='你的强密码' npm run build
+
+# Windows PowerShell
+$env:SEED_ADMIN_PASSWORD='你的强密码'; npm run build
+```
+
+初始化远端数据库：
+
+```bash
+npx wrangler d1 execute gmzz --remote --file=d1/schema.sql
+npx wrangler d1 execute gmzz --remote --file=d1/seed.sql
+```
+
+## 3. 本地验证
+
+```bash
+npx wrangler d1 execute gmzz --local --file=d1/schema.sql
+npx wrangler d1 execute gmzz --local --file=d1/seed.sql
+npm run cf:dev
+```
+
+默认访问 <http://127.0.0.1:8788>。应能看到 22 条途径，并可使用 `admin / 123456kl;'`（或自定义种子密码）登录后台。
+
+## 4. 部署
+
+### 方式 A：CLI 直接部署
+
+```bash
+npm run cf:deploy
+```
+
+部署完成后 Wrangler 会给出 `*.pages.dev` 地址。
+
+### 方式 B：连接 GitHub 自动部署
+
+仓库：`https://github.com/fantasycat6/gmzz`
+
+在 Cloudflare Pages 新建项目并选择该仓库，构建设置：
+
+| 设置项 | 值 |
+| --- | --- |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `public` |
+| Node.js 版本 | 22 |
+| 环境变量 `SESSION_SECRET` | 随机强字符串 |
+
+同时在 Pages 项目的 **Settings → Functions → D1 database bindings** 添加绑定：
+
+- Variable name: `DB`
+- D1 database: `gmzz`
+
+> 若已经把真实的 `database_id` 写入 `wrangler.toml`，绑定也可由配置文件提供；两种方式任选其一，避免冲突。
+
+## 5. 部署后检查
+
+1. 打开首页，确认途径与序列正常显示。
+2. 打开 `/login`，使用种子管理员登录，进入 `/admin`。
+3. 在后台修改管理员密码。
+4. 测试“创建备份”“恢复”“序列编辑”等功能，确认 D1 绑定生效。
+5. 打开 `/download/pdf`，确认浏览器打印对话框可用。
+
+## 注意事项
+
+- Pages Functions 运行在 Workers 运行时，没有文件系统、不支持 `new Function`；因此首页模板在构建期预编译为 `shared/index-template.generated.mjs`。
+- Pages 版备份与 Markdown 导出存于 D1 的 `backups` / `exports` 表，不产生本地文件。
+- `npm run build` 会覆盖 `public/`、`shared/data.mjs`、`shared/index-template.generated.mjs` 和 `d1/seed.sql`，不要手工编辑这些生成文件。
+- 站点内容基于《诡秘之主》设定整理，请仅用于个人学习与非商业用途。

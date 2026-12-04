@@ -1,0 +1,30 @@
+# 依赖与构建产物
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+.workbuddy/
+
+# 环境变量与本地数据
+.env
+.env.*
+!.env.example
+data/gmzz.db
+data/backups/*.json
+!data/backups/.gitkeep
+exports/*.md
+!exports/.gitkeep
+
+# Python 副项目的生成文件与无关资料
+**/__pycache__/
+*.py[cod]
+python/file/
+python/data/gmzz.db
+python/data/backups/*
+!python/data/backups/.gitkeep
+python/exports/*
+!python/exports/.gitkeep
+
+# 系统文件
+.DS_Store
+Thumbs.db
