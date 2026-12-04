@@ -2,8 +2,10 @@
 import renderIndex from '../shared/index-template.generated.mjs';
 import { htmlEscape } from '../shared/auth.mjs';
 import { loadData } from './lib/store.mjs';
+import { ensureInitialized } from './lib/init.mjs';
 
 export async function onRequestGet({ env }) {
+  await ensureInitialized(env);
   const data = await loadData(env);
   const html = renderIndex({
     paths: data['途径'],

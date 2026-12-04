@@ -55,22 +55,46 @@ const salt = crypto.randomBytes(12).toString('base64url').slice(0, 16);
 const hash = `pbkdf2:sha256:600000$${salt}$${crypto.pbkdf2Sync(DEFAULT_ADMIN_PASSWORD, salt, 600000, 32, 'sha256').toString('hex')}`;
 const data = JSON.parse(read('data/sequences.json'));
 const bg = data['背景设定'] || {};
+const backgroundValues = [q(bg['世界观']), q(bg['历史背景']), q(bg['魔药体系']), q(bg['重要组织'])].join(', ');
+const userInsert = `INSERT INTO users (username, password_hash, role, created_at) VALUES ('admin', ${q(hash)}, 'admin', datetime('now'))`;
+const backgroundInsert = `INSERT INTO backgrounds (world_view, history, potion_system, organizations) VALUES (${backgroundValues})`;
+
+// 手动全量重置用：先清空再写入
 const sql = [
   '-- 由 npm run build 自动生成，请勿手工编辑',
   'DELETE FROM sequences; DELETE FROM pathways; DELETE FROM backgrounds; DELETE FROM users;',
-  `INSERT INTO users (username, password_hash, role, created_at) VALUES ('admin', ${q(hash)}, 'admin', datetime('now'));`,
-  `INSERT INTO backgrounds (world_view, history, potion_system, organizations) VALUES (${q(bg['世界观'])}, ${q(bg['历史背景'])}, ${q(bg['魔药体系'])}, ${q(bg['重要组织'])});`
+  `${userInsert};`,
+  `${backgroundInsert};`
 ];
+
+// Pages 首次请求自动初始化用：每条都是单条语句，且可重复执行不覆盖已有数据
+const seedStatements = [
+  `INSERT OR IGNORE INTO users (username, password_hash, role, created_at) VALUES ('admin', ${q(hash)}, 'admin', datetime('now'))`,
+  `INSERT INTO backgrounds (world_view, history, potion_system, organizations) SELECT ${backgroundValues} WHERE NOT EXISTS (SELECT 1 FROM backgrounds)`
+];
+
 const seqColumns = ['ability', 'main_material', 'aux_material', 'potion_look', 'ritual', 'role_rules', 'feature_look', 'myth_form'];
 const seqKeys = ['能力', '主材料', '辅助材料', '魔药外观', '晋升仪式', '扮演守则', '非凡特性外观', '神话生物形态'];
 let pathId = 0, seqId = 0;
 for (const p of data['途径'] || []) {
   pathId++;
-  sql.push(`INSERT INTO pathways (id, name, english, alias, symbol, feature, related_chars, myth_form, color) VALUES (${pathId}, ${q(p['名称'])}, ${q(p['英文'])}, ${q(p['别名'])}, ${q(p['象征物'])}, ${q(p['特点'])}, ${q(p['相关人物'])}, ${q(p['神话生物形态'])}, ${q(p['颜色'] || '#4facfe')});`);
+  const pathSql = `INSERT INTO pathways (id, name, english, alias, symbol, feature, related_chars, myth_form, color) VALUES (${pathId}, ${q(p['名称'])}, ${q(p['英文'])}, ${q(p['别名'])}, ${q(p['象征物'])}, ${q(p['特点'])}, ${q(p['相关人物'])}, ${q(p['神话生物形态'])}, ${q(p['颜色'] || '#4facfe')})`;
+  sql.push(`${pathSql};`);
+  seedStatements.push(`INSERT OR IGNORE ${pathSql.slice('INSERT '.length)}`);
   for (const s of p['序列'] || []) {
     seqId++;
-    sql.push(`INSERT INTO sequences (id, pathway_id, seq_num, name, ${seqColumns.join(', ')}) VALUES (${seqId}, ${pathId}, ${Number(s['序号'] ?? 9)}, ${q(s['名称'])}, ${seqKeys.map(k => q(s[k])).join(', ')});`);
+    const seqSql = `INSERT INTO sequences (id, pathway_id, seq_num, name, ${seqColumns.join(', ')}) VALUES (${seqId}, ${pathId}, ${Number(s['序号'] ?? 9)}, ${q(s['名称'])}, ${seqKeys.map(k => q(s[k])).join(', ')})`;
+    sql.push(`${seqSql};`);
+    seedStatements.push(`INSERT OR IGNORE ${seqSql.slice('INSERT '.length)}`);
   }
 }
 write('d1/seed.sql', sql.join('\n') + '\n');
+const schemaStatements = read('d1/schema.sql')
+  .split(';')
+  .map(part => part.split('\n').filter(line => !line.trim().startsWith('--')).join('\n').trim())
+  .filter(Boolean);
+write('shared/init-sql.generated.mjs',
+  '// 由 npm run build 自动生成，请勿手工编辑\n' +
+  `export const SCHEMA_STATEMENTS = ${JSON.stringify(schemaStatements, null, 2)};\n` +
+  `export const SEED_STATEMENTS = ${JSON.stringify(seedStatements, null, 2)};\n`);
 console.log(`种子数据：${pathId} 条途径 / ${seqId} 个序列`);

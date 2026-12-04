@@ -4,6 +4,7 @@ import {
   checkPassword, hashPassword
 } from '../../shared/auth.mjs';
 import { loadData, exportData, importFromJson, nowString } from '../lib/store.mjs';
+import { ensureInitialized } from '../lib/init.mjs';
 import { generateMarkdown } from '../../shared/data.mjs';
 
 const secret = env => env.SESSION_SECRET || 'gmzz_secret_key_2024';
@@ -23,6 +24,7 @@ const bodyOf = async request => { try { return await request.json() || {}; } cat
 export async function onRequest(context) {
   const { request, env } = context;
   try {
+    await ensureInitialized(env);
     return await route(request, env);
   } catch (err) {
     return json({ success: false, message: err.message }, 500);

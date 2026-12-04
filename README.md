@@ -45,16 +45,15 @@ npm start
 # 1. 创建 D1 数据库，把返回的 database_id 填入 wrangler.toml
 npx wrangler d1 create gmzz
 
-# 2. 初始化本地 D1 并导入种子数据
-npx wrangler d1 execute gmzz --local --file=d1/schema.sql
-npx wrangler d1 execute gmzz --local --file=d1/seed.sql
-
-# 3. 本地预览 Pages
+# 2. 构建静态资源并本地预览 Pages
+npm run build
 npm run cf:dev
 
-# 4. 构建静态资源并部署
+# 3. 部署
 npm run cf:deploy
 ```
+
+Pages 版会在**首次请求**时自动建表并写入初始数据（`22 途径 / 220 序列`）；已存在的数据库不会被覆盖。若想手动全量重置，仍可执行 `d1/schema.sql` 与 `d1/seed.sql`（注意 `seed.sql` 会清空已有数据）。
 
 完整步骤、环境变量与注意事项见 [`docs/DEPLOY-CLOUDFLARE.md`](docs/DEPLOY-CLOUDFLARE.md)。
 

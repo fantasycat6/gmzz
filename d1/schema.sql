@@ -35,3 +35,8 @@ CREATE TABLE IF NOT EXISTS exports (
   content TEXT NOT NULL,
   created_at TEXT
 );
+-- Pages 首次请求自动初始化标记，避免重复写入种子数据
+CREATE TABLE IF NOT EXISTS gmzz_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);

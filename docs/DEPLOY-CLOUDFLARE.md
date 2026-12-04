@@ -28,7 +28,7 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 - 将 `SESSION_SECRET` 改为随机字符串；生产环境建议在 Pages 项目设置中配置为环境变量。
 - 将 `database_id` 换成第 2 步创建数据库时返回的值。
 
-## 2. 创建并初始化 D1
+## 2. 创建 D1
 
 ```bash
 npx wrangler d1 create gmzz
@@ -36,7 +36,7 @@ npx wrangler d1 create gmzz
 
 把返回的 `database_id` 填入 `wrangler.toml`（Pages 控制台绑定数据库时也需要它）。
 
-如需修改默认管理员密码，先设置环境变量再生成种子：
+如需修改默认管理员密码，先设置环境变量再构建：
 
 ```bash
 # macOS / Linux
@@ -46,7 +46,9 @@ SEED_ADMIN_PASSWORD='你的强密码' npm run build
 $env:SEED_ADMIN_PASSWORD='你的强密码'; npm run build
 ```
 
-初始化远端数据库：
+**远端数据库无需手动执行 `schema.sql` 或 `seed.sql`。** Pages Functions 会在首次请求时自动建表；若库为空则原子写入 22 条途径 / 220 个序列与管理员账号，并通过 `gmzz_meta` 标记避免重复写入。已有数据不会被覆盖。
+
+只有需要**强制全量重置**时才手动执行（会清空途径、序列、背景、用户，请谨慎）：
 
 ```bash
 npx wrangler d1 execute gmzz --remote --file=d1/schema.sql
@@ -56,12 +58,11 @@ npx wrangler d1 execute gmzz --remote --file=d1/seed.sql
 ## 3. 本地验证
 
 ```bash
-npx wrangler d1 execute gmzz --local --file=d1/schema.sql
-npx wrangler d1 execute gmzz --local --file=d1/seed.sql
+npm run build
 npm run cf:dev
 ```
 
-默认访问 <http://127.0.0.1:8788>。应能看到 22 条途径，并可使用 `admin / 123456kl;'`（或自定义种子密码）登录后台。
+默认访问 <http://127.0.0.1:8788>。首次打开首页即会触发自动初始化，应能看到 22 条途径，并可使用 `admin / 123456kl;'`（或自定义种子密码）登录后台。本地库如需重置，可先执行上面两条 `--local` 命令。
 
 ## 4. 部署
 
@@ -86,13 +87,14 @@ npm run cf:deploy
 | Build output directory | `public` |
 | Node.js 版本 | 22 |
 | 环境变量 `SESSION_SECRET` | 随机强字符串 |
+| 环境变量 `SEED_ADMIN_PASSWORD`（可选） | 首次初始化时的管理员密码；不填则用默认值 |
 
 同时在 Pages 项目的 **Settings → Functions → D1 database bindings** 添加绑定：
 
 - Variable name: `DB`
 - D1 database: `gmzz`
 
-> 若已经把真实的 `database_id` 写入 `wrangler.toml`，绑定也可由配置文件提供；两种方式任选其一，避免冲突。
+> 若已经把真实的 `database_id` 写入 `wrangler.toml`，绑定也可由配置文件提供；两种方式任选其一，避免冲突。绑定完成后无需再执行 `d1 execute`：首次访问首页或任一 API 时会自动初始化空库。
 
 ## 5. 部署后检查
 
