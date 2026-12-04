@@ -75,6 +75,8 @@
     cursor: pointer; font-size: .8rem; color: var(--text-2); transition: all .16s; text-align: center; min-width: 68px;
   }
   .seq-chip:hover, .seq-chip.active { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .seq-chip.match { border-color: var(--accent); color: var(--accent-ink); background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-weight: 700; box-shadow: 0 0 0 2px var(--accent-glow); }
+  .path-card.hit-path { border-color: var(--accent); }
   .seq-chip.god { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
   .seq-chip .n { display: block; font-size: .66rem; opacity: .8; }
   .seq-detail { display: none; margin-top: 14px; padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
@@ -144,7 +146,7 @@
     <div class="toolbar">
       <div class="search">
         <span class="ico">🔍</span>
-        <input type="text" id="searchInput" class="input" placeholder="搜索途径名称、英文名或别名……">
+        <input type="text" id="searchInput" class="input" placeholder="搜索途径名称 / 英文名 / 别名 / 序列名称……">
       </div>
       <span class="count" id="pathCount">共 <%= paths.length %> 条途径</span>
     </div>
@@ -171,7 +173,7 @@
           <div class="seq-label">序列递进（序列 9 → 序列 0）</div>
           <div class="seq-flow">
             <% for (const [si, s] of p['序列'].entries()) { %>
-            <div class="seq-chip <% if (s['序号'] == 0) { %>god<% } %>" data-index="<%= si %>" onclick="toggleSeq(this)">
+            <div class="seq-chip <% if (s['序号'] == 0) { %>god<% } %>" data-index="<%= si %>" data-key="<%= (s['名称'] + ' 序列' + s['序号']).toLowerCase() %>" onclick="toggleSeq(this)">
               <span class="n">序列<%= s['序号'] %></span><%= s['名称'] %>
             </div>
             <% } %>
@@ -227,13 +229,41 @@
   document.getElementById('searchInput').addEventListener('input', function (e) {
     var q = e.target.value.trim().toLowerCase();
     var cards = document.querySelectorAll('.path-card');
-    var visible = 0;
+    var visible = 0, seqHits = 0;
     cards.forEach(function (c) {
-      var hit = !q || c.getAttribute('data-key').indexOf(q) >= 0;
+      // 清理上一次搜索的临时状态
+      c.classList.remove('hit-path', 'open');
+      c.querySelectorAll('.seq-chip').forEach(function (chip) { chip.classList.remove('match'); });
+      c.querySelectorAll('.seq-detail').forEach(function (d) { d.classList.remove('show'); });
+
+      var pathHit = !!q && c.getAttribute('data-key').indexOf(q) >= 0;
+      var matchedChips = [];
+      if (q) {
+        c.querySelectorAll('.seq-chip').forEach(function (chip) {
+          if (chip.getAttribute('data-key').indexOf(q) >= 0) matchedChips.push(chip);
+        });
+      }
+      var hit = !q || pathHit || matchedChips.length > 0;
       c.classList.toggle('hidden', !hit);
-      if (hit) visible++;
+      if (!hit) return;
+
+      visible++;
+      if (q && pathHit) c.classList.add('hit-path');
+      // 序列命中：展开卡片并高亮命中的序列，自动显示第一个命中序列的详情
+      if (matchedChips.length) {
+        c.classList.add('open');
+        matchedChips.forEach(function (chip) { chip.classList.add('match'); });
+        var first = matchedChips[0];
+        var idx = first.getAttribute('data-index');
+        first.classList.add('active');
+        var detail = c.querySelector('.seq-detail[data-index="' + idx + '"]');
+        if (detail) detail.classList.add('show');
+        seqHits += matchedChips.length;
+      }
     });
-    document.getElementById('pathCount').textContent = '显示 ' + visible + ' / ' + cards.length + ' 条途径';
+    var label = '显示 ' + visible + ' / ' + cards.length + ' 条途径';
+    if (q && seqHits) label += ' · 命中 ' + seqHits + ' 个序列';
+    document.getElementById('pathCount').textContent = label;
   });
 
   window.addEventListener('scroll', function () {
